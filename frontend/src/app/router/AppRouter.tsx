@@ -8,6 +8,7 @@ import { RegisterPage } from '../../features/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '../../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../../features/auth/pages/VerifyEmailPage';
 import { VerifyPhonePage } from '../../features/auth/pages/VerifyPhonePage';
+import { ConnectDashboardPage } from '../../features/connect/pages/ConnectDashboardPage';
 import { HomePage } from '../../features/storefront/pages/HomePage';
 import { StorefrontNoticePage } from '../../features/storefront/pages/StorefrontNoticePage';
 import type { StoreProduct } from '../../types/storefront';
@@ -41,6 +42,7 @@ export function AppRouter() {
               />
             }
           />
+          <Route path="/connect" element={<ConnectDashboardPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

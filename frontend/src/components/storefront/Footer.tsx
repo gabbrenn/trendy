@@ -88,6 +88,7 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
             <li><Link to="/" className="hover:text-[var(--brand-magenta)]">Home</Link></li>
             <li><Link to="/shop" className="hover:text-[var(--brand-magenta)]">Shop All</Link></li>
+            <li><Link to="/connect" className="hover:text-[var(--brand-magenta)]">TRENDY Connect</Link></li>
             <li><Link to="/about" className="hover:text-[var(--brand-magenta)]">About Us</Link></li>
             <li><Link to="/contact" className="hover:text-[var(--brand-magenta)]">Contact Us</Link></li>
           </ul>
