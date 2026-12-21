@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  INDEPENDENT_SELLER
+  PLATFORM_ADMIN
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum AgeVerificationStatus {
+  NOT_STARTED
+  PENDING
+  VERIFIED
+  FAILED
+  EXPIRED
+}
+
+enum AuthTokenPurpose {
+  EMAIL_VERIFY
+  PHONE_VERIFY
+  PASSWORD_RESET
+}
+
+model User {
+  id                    String                @id @default(uuid()) @db.Uuid
+  email                 String?               @unique @db.VarChar(255)
+  phone                 String?               @unique @db.VarChar(32)
+  passwordHash          String                @map("password_hash")
+  firstName             String?               @map("first_name") @db.VarChar(100)
+  lastName              String?               @map("last_name") @db.VarChar(100)
+  role                  UserRole              @default(CUSTOMER)
+  avatarMediaId         String?               @map("avatar_media_id") @db.Uuid
+  accountStatus         AccountStatus         @default(ACTIVE) @map("account_status")
+  emailVerifiedAt       DateTime?             @map("email_verified_at")
+  phoneVerifiedAt       DateTime?             @map("phone_verified_at")
+  ageVerificationStatus AgeVerificationStatus @default(NOT_STARTED) @map("age_verification_status")
+  ageVerifiedAt         DateTime?             @map("age_verified_at")
+  lastLoginAt           DateTime?             @map("last_login_at")
+  deletionRequestedAt   DateTime?             @map("deletion_requested_at")
+  deletedAt             DateTime?             @map("deleted_at")
+  createdAt             DateTime              @default(now()) @map("created_at")
+  updatedAt             DateTime              @updatedAt @map("updated_at")
+
+  sessions   Session[]
+  authTokens AuthToken[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(128)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  userAgent String?   @map("user_agent") @db.VarChar(512)
+  ipAddress String?   @map("ip_address") @db.VarChar(64)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model AuthToken {
+  id          String           @id @default(uuid()) @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  purpose     AuthTokenPurpose
+  destination String?          @db.VarChar(255)
+  tokenHash   String           @unique @map("token_hash") @db.VarChar(128)
+  expiresAt   DateTime         @map("expires_at")
+  usedAt      DateTime?        @map("used_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("auth_tokens")
+}

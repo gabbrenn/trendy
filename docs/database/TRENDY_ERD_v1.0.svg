@@ -1,0 +1,621 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1704" height="2873" viewBox="0 0 1704 2873" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1704" height="2873" fill="#FFFFFF"/>
+<rect x="30" y="30" width="1644" height="52" rx="8" fill="#0F172A"/>
+<text x="50" y="54" fill="#FFFFFF" font-size="18" font-weight="700">TRENDY Database ERD (v1.0) — Baseline v2.2</text>
+<text x="50" y="72" fill="#CBD5E1" font-size="12">60 Entities | 116 FK Relationships | 10 Logical Domains | Solid line: Mandatory FK | Dashed line: Optional FK</text>
+<rect x="30" y="100" width="804" height="480" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+<rect x="30" y="100" width="804" height="32" rx="10" fill="#1E3A8A"/>
+<rect x="30" y="120" width="804" height="12" fill="#1E3A8A"/>
+<text x="44" y="121" fill="#FFFFFF" font-size="13" font-weight="700">1. Identity &amp; Access (7)</text>
+<rect x="870" y="100" width="804" height="480" rx="10" fill="#ECFDF5" stroke="#065F46" stroke-width="1.5"/>
+<rect x="870" y="100" width="804" height="32" rx="10" fill="#065F46"/>
+<rect x="870" y="120" width="804" height="12" fill="#065F46"/>
+<text x="884" y="121" fill="#FFFFFF" font-size="13" font-weight="700">2. Sellers &amp; Marketplace (3)</text>
+<rect x="30" y="608" width="804" height="598" rx="10" fill="#F5F3FF" stroke="#5B21B6" stroke-width="1.5"/>
+<rect x="30" y="608" width="804" height="32" rx="10" fill="#5B21B6"/>
+<rect x="30" y="628" width="804" height="12" fill="#5B21B6"/>
+<text x="44" y="629" fill="#FFFFFF" font-size="13" font-weight="700">3. Catalogue, Inventory &amp; Suppliers (10)</text>
+<rect x="870" y="608" width="804" height="598" rx="10" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.5"/>
+<rect x="870" y="608" width="804" height="32" rx="10" fill="#9A3412"/>
+<rect x="870" y="628" width="804" height="12" fill="#9A3412"/>
+<text x="884" y="629" fill="#FFFFFF" font-size="13" font-weight="700">4. Cart, Wishlist &amp; Orders (8)</text>
+<rect x="30" y="1234" width="804" height="512" rx="10" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.5"/>
+<rect x="30" y="1234" width="804" height="32" rx="10" fill="#991B1B"/>
+<rect x="30" y="1254" width="804" height="12" fill="#991B1B"/>
+<text x="44" y="1255" fill="#FFFFFF" font-size="13" font-weight="700">5. Payments, Returns &amp; Payouts (7)</text>
+<rect x="870" y="1234" width="804" height="512" rx="10" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.5"/>
+<rect x="870" y="1234" width="804" height="32" rx="10" fill="#0E7490"/>
+<rect x="870" y="1254" width="804" height="12" fill="#0E7490"/>
+<text x="884" y="1255" fill="#FFFFFF" font-size="13" font-weight="700">6. Delivery &amp; Fulfillment (5)</text>
+<rect x="30" y="1774" width="804" height="582" rx="10" fill="#FDF4FF" stroke="#86198F" stroke-width="1.5"/>
+<rect x="30" y="1774" width="804" height="32" rx="10" fill="#86198F"/>
+<rect x="30" y="1794" width="804" height="12" fill="#86198F"/>
+<text x="44" y="1795" fill="#FFFFFF" font-size="13" font-weight="700">7. TRENDY Connect (10)</text>
+<rect x="870" y="1774" width="804" height="582" rx="10" fill="#F7FEE7" stroke="#3F6212" stroke-width="1.5"/>
+<rect x="870" y="1774" width="804" height="32" rx="10" fill="#3F6212"/>
+<rect x="870" y="1794" width="804" height="12" fill="#3F6212"/>
+<text x="884" y="1795" fill="#FFFFFF" font-size="13" font-weight="700">8. Events &amp; Community (2)</text>
+<rect x="30" y="2384" width="804" height="346" rx="10" fill="#F9FAFB" stroke="#374151" stroke-width="1.5"/>
+<rect x="30" y="2384" width="804" height="32" rx="10" fill="#374151"/>
+<rect x="30" y="2404" width="804" height="12" fill="#374151"/>
+<text x="44" y="2405" fill="#FFFFFF" font-size="13" font-weight="700">9. Media, Safety &amp; Notifications (6)</text>
+<rect x="870" y="2384" width="804" height="346" rx="10" fill="#FDF2F8" stroke="#9D174D" stroke-width="1.5"/>
+<rect x="870" y="2384" width="804" height="32" rx="10" fill="#9D174D"/>
+<rect x="870" y="2404" width="804" height="12" fill="#9D174D"/>
+<text x="884" y="2405" fill="#FFFFFF" font-size="13" font-weight="700">10. Discounts &amp; Coupons (2)</text>
+<line x1="170.0" y1="217.0" x2="432.0" y2="201.0" stroke="#1E3A8A" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="217.0" x2="694.0" y2="201.0" stroke="#1E3A8A" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="217.0" x2="170.0" y2="375.0" stroke="#1E3A8A" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="217.0" x2="432.0" y2="367.0" stroke="#1E3A8A" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="217.0" x2="694.0" y2="367.0" stroke="#1E3A8A" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="217.0" x2="170.0" y2="509.0" stroke="#1E3A8A" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1010.0" y1="217.0" x2="1534.0" y2="201.0" stroke="#065F46" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="709.0" x2="432.0" y2="717.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="432.0" y1="717.0" x2="694.0" y2="709.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="432.0" y1="717.0" x2="170.0" y2="851.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="694.0" y1="709.0" x2="170.0" y2="985.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="694.0" y1="709.0" x2="432.0" y2="993.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="432.0" y1="851.0" x2="694.0" y2="859.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="694.0" y1="709.0" x2="694.0" y2="859.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="432.0" y1="851.0" x2="694.0" y2="993.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="694.0" y1="993.0" x2="170.0" y2="1127.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="694.0" y1="859.0" x2="170.0" y2="1127.0" stroke="#5B21B6" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1010.0" y1="701.0" x2="1272.0" y2="701.0" stroke="#9A3412" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1534.0" y1="685.0" x2="1010.0" y2="811.0" stroke="#9A3412" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1272.0" y1="843.0" x2="1534.0" y2="819.0" stroke="#9A3412" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1272.0" y1="843.0" x2="1010.0" y2="1009.0" stroke="#9A3412" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1534.0" y1="819.0" x2="1010.0" y2="1009.0" stroke="#9A3412" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1272.0" y1="843.0" x2="1272.0" y2="985.0" stroke="#9A3412" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="1351.0" x2="432.0" y2="1335.0" stroke="#991B1B" stroke-opacity="0.38" stroke-width="1.6" stroke-dasharray="5,4"/>
+<line x1="170.0" y1="1351.0" x2="694.0" y2="1343.0" stroke="#991B1B" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="1501.0" x2="694.0" y2="1343.0" stroke="#991B1B" stroke-opacity="0.38" stroke-width="1.6" stroke-dasharray="5,4"/>
+<line x1="170.0" y1="1501.0" x2="432.0" y2="1501.0" stroke="#991B1B" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="170.0" y1="1659.0" x2="694.0" y2="1509.0" stroke="#991B1B" stroke-opacity="0.38" stroke-width="1.6" stroke-dasharray="5,4"/>
+<line x1="1534.0" y1="1335.0" x2="1010.0" y2="1461.0" stroke="#0E7490" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1534.0" y1="1335.0" x2="1272.0" y2="1469.0" stroke="#0E7490" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="432.0" y1="1867.0" x2="694.0" y2="1867.0" stroke="#86198F" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="432.0" y1="1867.0" x2="170.0" y2="2009.0" stroke="#86198F" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="432.0" y1="1867.0" x2="432.0" y2="2025.0" stroke="#86198F" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="694.0" y1="2151.0" x2="170.0" y2="2277.0" stroke="#86198F" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="1010.0" y1="1883.0" x2="1272.0" y2="1867.0" stroke="#3F6212" stroke-opacity="0.38" stroke-width="1.6"/>
+<line x1="694.0" y1="2493.0" x2="170.0" y2="2643.0" stroke="#374151" stroke-opacity="0.38" stroke-width="1.6" stroke-dasharray="5,4"/>
+<line x1="1010.0" y1="2493.0" x2="1272.0" y2="2485.0" stroke="#9D174D" stroke-opacity="0.38" stroke-width="1.6"/>
+<rect x="50" y="144" width="240" height="146" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.3"/>
+<rect x="50" y="144" width="240" height="26" rx="6" fill="#1E3A8A" fill-opacity="0.12"/>
+<line x1="50" y1="170" x2="290" y2="170" stroke="#1E3A8A" stroke-width="1"/>
+<text x="60" y="161" fill="#0F172A" font-size="12" font-weight="700">User</text>
+<text x="60" y="184" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="200" fill="#334155" font-size="10.5" font-weight="400">UK email?</text>
+<text x="60" y="216" fill="#334155" font-size="10.5" font-weight="400">UK phone?</text>
+<text x="60" y="232" fill="#1D4ED8" font-size="10.5" font-weight="600">FK avatarMediaId?</text>
+<text x="60" y="248" fill="#334155" font-size="10.5" font-weight="400">accountStatus</text>
+<text x="60" y="264" fill="#334155" font-size="10.5" font-weight="400">ageVerificationStatus</text>
+<text x="60" y="280" fill="#334155" font-size="10.5" font-weight="400">deletedAt?</text>
+<rect x="312" y="144" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.3"/>
+<rect x="312" y="144" width="240" height="26" rx="6" fill="#1E3A8A" fill-opacity="0.12"/>
+<line x1="312" y1="170" x2="552" y2="170" stroke="#1E3A8A" stroke-width="1"/>
+<text x="322" y="161" fill="#0F172A" font-size="12" font-weight="700">Session</text>
+<text x="322" y="184" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="200" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="322" y="216" fill="#334155" font-size="10.5" font-weight="400">UK tokenHash</text>
+<text x="322" y="232" fill="#334155" font-size="10.5" font-weight="400">expiresAt</text>
+<text x="322" y="248" fill="#334155" font-size="10.5" font-weight="400">revokedAt?</text>
+<rect x="574" y="144" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.3"/>
+<rect x="574" y="144" width="240" height="26" rx="6" fill="#1E3A8A" fill-opacity="0.12"/>
+<line x1="574" y1="170" x2="814" y2="170" stroke="#1E3A8A" stroke-width="1"/>
+<text x="584" y="161" fill="#0F172A" font-size="12" font-weight="700">AuthToken</text>
+<text x="584" y="184" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="200" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="584" y="216" fill="#334155" font-size="10.5" font-weight="400">purpose</text>
+<text x="584" y="232" fill="#334155" font-size="10.5" font-weight="400">UK tokenHash</text>
+<text x="584" y="248" fill="#334155" font-size="10.5" font-weight="400">usedAt?</text>
+<rect x="50" y="310" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.3"/>
+<rect x="50" y="310" width="240" height="26" rx="6" fill="#1E3A8A" fill-opacity="0.12"/>
+<line x1="50" y1="336" x2="290" y2="336" stroke="#1E3A8A" stroke-width="1"/>
+<text x="60" y="327" fill="#0F172A" font-size="12" font-weight="700">CustomerAddress</text>
+<text x="60" y="350" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="366" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="60" y="382" fill="#334155" font-size="10.5" font-weight="400">recipientName</text>
+<text x="60" y="398" fill="#334155" font-size="10.5" font-weight="400">province</text>
+<text x="60" y="414" fill="#334155" font-size="10.5" font-weight="400">district</text>
+<text x="60" y="430" fill="#334155" font-size="10.5" font-weight="400">isDefault</text>
+<rect x="312" y="310" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.3"/>
+<rect x="312" y="310" width="240" height="26" rx="6" fill="#1E3A8A" fill-opacity="0.12"/>
+<line x1="312" y1="336" x2="552" y2="336" stroke="#1E3A8A" stroke-width="1"/>
+<text x="322" y="327" fill="#0F172A" font-size="12" font-weight="700">AgeVerification</text>
+<text x="322" y="350" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="366" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="322" y="382" fill="#334155" font-size="10.5" font-weight="400">method</text>
+<text x="322" y="398" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="322" y="414" fill="#1D4ED8" font-size="10.5" font-weight="600">FK reviewedBy?</text>
+<rect x="574" y="310" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.3"/>
+<rect x="574" y="310" width="240" height="26" rx="6" fill="#1E3A8A" fill-opacity="0.12"/>
+<line x1="574" y1="336" x2="814" y2="336" stroke="#1E3A8A" stroke-width="1"/>
+<text x="584" y="327" fill="#0F172A" font-size="12" font-weight="700">ConsentRecord</text>
+<text x="584" y="350" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="366" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="584" y="382" fill="#334155" font-size="10.5" font-weight="400">consentType</text>
+<text x="584" y="398" fill="#334155" font-size="10.5" font-weight="400">documentVersion</text>
+<text x="584" y="414" fill="#334155" font-size="10.5" font-weight="400">accepted</text>
+<rect x="50" y="460" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.3"/>
+<rect x="50" y="460" width="240" height="26" rx="6" fill="#1E3A8A" fill-opacity="0.12"/>
+<line x1="50" y1="486" x2="290" y2="486" stroke="#1E3A8A" stroke-width="1"/>
+<text x="60" y="477" fill="#0F172A" font-size="12" font-weight="700">UserStaffRole</text>
+<text x="60" y="500" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="516" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="60" y="532" fill="#334155" font-size="10.5" font-weight="400">role</text>
+<text x="60" y="548" fill="#1D4ED8" font-size="10.5" font-weight="600">FK assignedBy?</text>
+<rect x="890" y="144" width="240" height="146" rx="6" fill="#FFFFFF" stroke="#065F46" stroke-width="1.3"/>
+<rect x="890" y="144" width="240" height="26" rx="6" fill="#065F46" fill-opacity="0.12"/>
+<line x1="890" y1="170" x2="1130" y2="170" stroke="#065F46" stroke-width="1"/>
+<text x="900" y="161" fill="#0F172A" font-size="12" font-weight="700">Seller</text>
+<text x="900" y="184" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="900" y="200" fill="#1D4ED8" font-size="10.5" font-weight="600">FK ownerUserId</text>
+<text x="900" y="216" fill="#334155" font-size="10.5" font-weight="400">sellerType</text>
+<text x="900" y="232" fill="#334155" font-size="10.5" font-weight="400">UK storeSlug</text>
+<text x="900" y="248" fill="#1D4ED8" font-size="10.5" font-weight="600">FK logoMediaId?</text>
+<text x="900" y="264" fill="#1D4ED8" font-size="10.5" font-weight="600">FK bannerMediaId?</text>
+<text x="900" y="280" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="1152" y="144" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#065F46" stroke-width="1.3"/>
+<rect x="1152" y="144" width="240" height="26" rx="6" fill="#065F46" fill-opacity="0.12"/>
+<line x1="1152" y1="170" x2="1392" y2="170" stroke="#065F46" stroke-width="1"/>
+<text x="1162" y="161" fill="#0F172A" font-size="12" font-weight="700">SellerApplication</text>
+<text x="1162" y="184" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1162" y="200" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="1162" y="216" fill="#334155" font-size="10.5" font-weight="400">proposedStoreName</text>
+<text x="1162" y="232" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="1162" y="248" fill="#1D4ED8" font-size="10.5" font-weight="600">FK reviewedBy?</text>
+<rect x="1414" y="144" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#065F46" stroke-width="1.3"/>
+<rect x="1414" y="144" width="240" height="26" rx="6" fill="#065F46" fill-opacity="0.12"/>
+<line x1="1414" y1="170" x2="1654" y2="170" stroke="#065F46" stroke-width="1"/>
+<text x="1424" y="161" fill="#0F172A" font-size="12" font-weight="700">SellerPayoutAccount</text>
+<text x="1424" y="184" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1424" y="200" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerId</text>
+<text x="1424" y="216" fill="#334155" font-size="10.5" font-weight="400">provider</text>
+<text x="1424" y="232" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="1424" y="248" fill="#334155" font-size="10.5" font-weight="400">isDefault</text>
+<rect x="50" y="652" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="50" y="652" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="50" y1="678" x2="290" y2="678" stroke="#5B21B6" stroke-width="1"/>
+<text x="60" y="669" fill="#0F172A" font-size="12" font-weight="700">Category</text>
+<text x="60" y="692" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="708" fill="#1D4ED8" font-size="10.5" font-weight="600">FK parentId?</text>
+<text x="60" y="724" fill="#334155" font-size="10.5" font-weight="400">name</text>
+<text x="60" y="740" fill="#334155" font-size="10.5" font-weight="400">slug</text>
+<text x="60" y="756" fill="#1D4ED8" font-size="10.5" font-weight="600">FK imageMediaId?</text>
+<rect x="312" y="652" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="312" y="652" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="312" y1="678" x2="552" y2="678" stroke="#5B21B6" stroke-width="1"/>
+<text x="322" y="669" fill="#0F172A" font-size="12" font-weight="700">Product</text>
+<text x="322" y="692" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="708" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerId</text>
+<text x="322" y="724" fill="#1D4ED8" font-size="10.5" font-weight="600">FK categoryId</text>
+<text x="322" y="740" fill="#334155" font-size="10.5" font-weight="400">slug (seller UK)</text>
+<text x="322" y="756" fill="#334155" font-size="10.5" font-weight="400">ageRestricted</text>
+<text x="322" y="772" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="574" y="652" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="574" y="652" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="574" y1="678" x2="814" y2="678" stroke="#5B21B6" stroke-width="1"/>
+<text x="584" y="669" fill="#0F172A" font-size="12" font-weight="700">ProductVariant</text>
+<text x="584" y="692" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="708" fill="#1D4ED8" font-size="10.5" font-weight="600">FK productId</text>
+<text x="584" y="724" fill="#334155" font-size="10.5" font-weight="400">sku</text>
+<text x="584" y="740" fill="#334155" font-size="10.5" font-weight="400">price</text>
+<text x="584" y="756" fill="#334155" font-size="10.5" font-weight="400">isActive</text>
+<rect x="50" y="802" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="50" y="802" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="50" y1="828" x2="290" y2="828" stroke="#5B21B6" stroke-width="1"/>
+<text x="60" y="819" fill="#0F172A" font-size="12" font-weight="700">ProductImage</text>
+<text x="60" y="842" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="858" fill="#1D4ED8" font-size="10.5" font-weight="600">FK productId</text>
+<text x="60" y="874" fill="#1D4ED8" font-size="10.5" font-weight="600">FK mediaId</text>
+<text x="60" y="890" fill="#334155" font-size="10.5" font-weight="400">isPrimary</text>
+<rect x="312" y="802" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="312" y="802" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="312" y1="828" x2="552" y2="828" stroke="#5B21B6" stroke-width="1"/>
+<text x="322" y="819" fill="#0F172A" font-size="12" font-weight="700">Supplier</text>
+<text x="322" y="842" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="858" fill="#334155" font-size="10.5" font-weight="400">name</text>
+<text x="322" y="874" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="322" y="890" fill="#334155" font-size="10.5" font-weight="400">integrationType</text>
+<rect x="574" y="802" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="574" y="802" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="574" y1="828" x2="814" y2="828" stroke="#5B21B6" stroke-width="1"/>
+<text x="584" y="819" fill="#0F172A" font-size="12" font-weight="700">SupplierProduct</text>
+<text x="584" y="842" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="858" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerId</text>
+<text x="584" y="874" fill="#1D4ED8" font-size="10.5" font-weight="600">FK supplierId</text>
+<text x="584" y="890" fill="#1D4ED8" font-size="10.5" font-weight="600">FK productVariantId</text>
+<text x="584" y="906" fill="#334155" font-size="10.5" font-weight="400">supplierCost</text>
+<rect x="50" y="936" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="50" y="936" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="50" y1="962" x2="290" y2="962" stroke="#5B21B6" stroke-width="1"/>
+<text x="60" y="953" fill="#0F172A" font-size="12" font-weight="700">StockLevel</text>
+<text x="60" y="976" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="992" fill="#1D4ED8" font-size="10.5" font-weight="600">FK/UK productVariantId</text>
+<text x="60" y="1008" fill="#334155" font-size="10.5" font-weight="400">quantityOnHand</text>
+<text x="60" y="1024" fill="#334155" font-size="10.5" font-weight="400">quantityReserved</text>
+<rect x="312" y="936" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="312" y="936" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="312" y1="962" x2="552" y2="962" stroke="#5B21B6" stroke-width="1"/>
+<text x="322" y="953" fill="#0F172A" font-size="12" font-weight="700">StockMovement</text>
+<text x="322" y="976" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="992" fill="#1D4ED8" font-size="10.5" font-weight="600">FK productVariantId</text>
+<text x="322" y="1008" fill="#334155" font-size="10.5" font-weight="400">movementType</text>
+<text x="322" y="1024" fill="#334155" font-size="10.5" font-weight="400">quantity</text>
+<text x="322" y="1040" fill="#1D4ED8" font-size="10.5" font-weight="600">FK performedBy?</text>
+<rect x="574" y="936" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="574" y="936" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="574" y1="962" x2="814" y2="962" stroke="#5B21B6" stroke-width="1"/>
+<text x="584" y="953" fill="#0F172A" font-size="12" font-weight="700">SupplierOrder</text>
+<text x="584" y="976" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="992" fill="#1D4ED8" font-size="10.5" font-weight="600">FK supplierId</text>
+<text x="584" y="1008" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerOrderId</text>
+<text x="584" y="1024" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="584" y="1040" fill="#334155" font-size="10.5" font-weight="400">totalCost</text>
+<rect x="50" y="1070" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#5B21B6" stroke-width="1.3"/>
+<rect x="50" y="1070" width="240" height="26" rx="6" fill="#5B21B6" fill-opacity="0.12"/>
+<line x1="50" y1="1096" x2="290" y2="1096" stroke="#5B21B6" stroke-width="1"/>
+<text x="60" y="1087" fill="#0F172A" font-size="12" font-weight="700">SupplierOrderItem</text>
+<text x="60" y="1110" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="1126" fill="#1D4ED8" font-size="10.5" font-weight="600">FK supplierOrderId</text>
+<text x="60" y="1142" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderItemId</text>
+<text x="60" y="1158" fill="#1D4ED8" font-size="10.5" font-weight="600">FK supplierProductId</text>
+<text x="60" y="1174" fill="#334155" font-size="10.5" font-weight="400">quantity</text>
+<rect x="890" y="652" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.3"/>
+<rect x="890" y="652" width="240" height="26" rx="6" fill="#9A3412" fill-opacity="0.12"/>
+<line x1="890" y1="678" x2="1130" y2="678" stroke="#9A3412" stroke-width="1"/>
+<text x="900" y="669" fill="#0F172A" font-size="12" font-weight="700">Cart</text>
+<text x="900" y="692" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="900" y="708" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId?</text>
+<text x="900" y="724" fill="#334155" font-size="10.5" font-weight="400">guestTokenHash?</text>
+<text x="900" y="740" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="1152" y="652" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.3"/>
+<rect x="1152" y="652" width="240" height="26" rx="6" fill="#9A3412" fill-opacity="0.12"/>
+<line x1="1152" y1="678" x2="1392" y2="678" stroke="#9A3412" stroke-width="1"/>
+<text x="1162" y="669" fill="#0F172A" font-size="12" font-weight="700">CartItem</text>
+<text x="1162" y="692" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1162" y="708" fill="#1D4ED8" font-size="10.5" font-weight="600">FK cartId</text>
+<text x="1162" y="724" fill="#1D4ED8" font-size="10.5" font-weight="600">FK productVariantId</text>
+<text x="1162" y="740" fill="#334155" font-size="10.5" font-weight="400">quantity</text>
+<rect x="1414" y="652" width="240" height="66" rx="6" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.3"/>
+<rect x="1414" y="652" width="240" height="26" rx="6" fill="#9A3412" fill-opacity="0.12"/>
+<line x1="1414" y1="678" x2="1654" y2="678" stroke="#9A3412" stroke-width="1"/>
+<text x="1424" y="669" fill="#0F172A" font-size="12" font-weight="700">Wishlist</text>
+<text x="1424" y="692" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1424" y="708" fill="#1D4ED8" font-size="10.5" font-weight="600">FK/UK userId</text>
+<rect x="890" y="770" width="240" height="82" rx="6" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.3"/>
+<rect x="890" y="770" width="240" height="26" rx="6" fill="#9A3412" fill-opacity="0.12"/>
+<line x1="890" y1="796" x2="1130" y2="796" stroke="#9A3412" stroke-width="1"/>
+<text x="900" y="787" fill="#0F172A" font-size="12" font-weight="700">WishlistItem</text>
+<text x="900" y="810" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="900" y="826" fill="#1D4ED8" font-size="10.5" font-weight="600">FK wishlistId</text>
+<text x="900" y="842" fill="#1D4ED8" font-size="10.5" font-weight="600">FK productId</text>
+<rect x="1152" y="770" width="240" height="146" rx="6" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.3"/>
+<rect x="1152" y="770" width="240" height="26" rx="6" fill="#9A3412" fill-opacity="0.12"/>
+<line x1="1152" y1="796" x2="1392" y2="796" stroke="#9A3412" stroke-width="1"/>
+<text x="1162" y="787" fill="#0F172A" font-size="12" font-weight="700">Order</text>
+<text x="1162" y="810" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1162" y="826" fill="#334155" font-size="10.5" font-weight="400">UK orderNumber</text>
+<text x="1162" y="842" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId?</text>
+<text x="1162" y="858" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="1162" y="874" fill="#334155" font-size="10.5" font-weight="400">grandTotal</text>
+<text x="1162" y="890" fill="#1D4ED8" font-size="10.5" font-weight="600">FK deliveryZoneId?</text>
+<text x="1162" y="906" fill="#1D4ED8" font-size="10.5" font-weight="600">FK pickupPointId?</text>
+<rect x="1414" y="770" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.3"/>
+<rect x="1414" y="770" width="240" height="26" rx="6" fill="#9A3412" fill-opacity="0.12"/>
+<line x1="1414" y1="796" x2="1654" y2="796" stroke="#9A3412" stroke-width="1"/>
+<text x="1424" y="787" fill="#0F172A" font-size="12" font-weight="700">SellerOrder</text>
+<text x="1424" y="810" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1424" y="826" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderId</text>
+<text x="1424" y="842" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerId</text>
+<text x="1424" y="858" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="890" y="936" width="240" height="146" rx="6" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.3"/>
+<rect x="890" y="936" width="240" height="26" rx="6" fill="#9A3412" fill-opacity="0.12"/>
+<line x1="890" y1="962" x2="1130" y2="962" stroke="#9A3412" stroke-width="1"/>
+<text x="900" y="953" fill="#0F172A" font-size="12" font-weight="700">OrderItem</text>
+<text x="900" y="976" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="900" y="992" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderId</text>
+<text x="900" y="1008" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerOrderId</text>
+<text x="900" y="1024" fill="#1D4ED8" font-size="10.5" font-weight="600">FK productVariantId?</text>
+<text x="900" y="1040" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerId</text>
+<text x="900" y="1056" fill="#334155" font-size="10.5" font-weight="400">unitPrice</text>
+<text x="900" y="1072" fill="#334155" font-size="10.5" font-weight="400">commissionAmount</text>
+<rect x="1152" y="936" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#9A3412" stroke-width="1.3"/>
+<rect x="1152" y="936" width="240" height="26" rx="6" fill="#9A3412" fill-opacity="0.12"/>
+<line x1="1152" y1="962" x2="1392" y2="962" stroke="#9A3412" stroke-width="1"/>
+<text x="1162" y="953" fill="#0F172A" font-size="12" font-weight="700">OrderStatusHistory</text>
+<text x="1162" y="976" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1162" y="992" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderId</text>
+<text x="1162" y="1008" fill="#334155" font-size="10.5" font-weight="400">newStatus</text>
+<text x="1162" y="1024" fill="#1D4ED8" font-size="10.5" font-weight="600">FK changedBy?</text>
+<rect x="50" y="1278" width="240" height="146" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.3"/>
+<rect x="50" y="1278" width="240" height="26" rx="6" fill="#991B1B" fill-opacity="0.12"/>
+<line x1="50" y1="1304" x2="290" y2="1304" stroke="#991B1B" stroke-width="1"/>
+<text x="60" y="1295" fill="#0F172A" font-size="12" font-weight="700">Payment</text>
+<text x="60" y="1318" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="1334" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderId</text>
+<text x="60" y="1350" fill="#334155" font-size="10.5" font-weight="400">provider</text>
+<text x="60" y="1366" fill="#334155" font-size="10.5" font-weight="400">amount</text>
+<text x="60" y="1382" fill="#334155" font-size="10.5" font-weight="400">currency</text>
+<text x="60" y="1398" fill="#334155" font-size="10.5" font-weight="400">method</text>
+<text x="60" y="1414" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="312" y="1278" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.3"/>
+<rect x="312" y="1278" width="240" height="26" rx="6" fill="#991B1B" fill-opacity="0.12"/>
+<line x1="312" y1="1304" x2="552" y2="1304" stroke="#991B1B" stroke-width="1"/>
+<text x="322" y="1295" fill="#0F172A" font-size="12" font-weight="700">PaymentEvent</text>
+<text x="322" y="1318" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="1334" fill="#1D4ED8" font-size="10.5" font-weight="600">FK paymentId?</text>
+<text x="322" y="1350" fill="#334155" font-size="10.5" font-weight="400">provider</text>
+<text x="322" y="1366" fill="#334155" font-size="10.5" font-weight="400">providerEventId</text>
+<text x="322" y="1382" fill="#334155" font-size="10.5" font-weight="400">processingStatus</text>
+<rect x="574" y="1278" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.3"/>
+<rect x="574" y="1278" width="240" height="26" rx="6" fill="#991B1B" fill-opacity="0.12"/>
+<line x1="574" y1="1304" x2="814" y2="1304" stroke="#991B1B" stroke-width="1"/>
+<text x="584" y="1295" fill="#0F172A" font-size="12" font-weight="700">Refund</text>
+<text x="584" y="1318" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="1334" fill="#1D4ED8" font-size="10.5" font-weight="600">FK paymentId</text>
+<text x="584" y="1350" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderItemId?</text>
+<text x="584" y="1366" fill="#1D4ED8" font-size="10.5" font-weight="600">FK returnId?</text>
+<text x="584" y="1382" fill="#334155" font-size="10.5" font-weight="400">amount</text>
+<text x="584" y="1398" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="50" y="1444" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.3"/>
+<rect x="50" y="1444" width="240" height="26" rx="6" fill="#991B1B" fill-opacity="0.12"/>
+<line x1="50" y1="1470" x2="290" y2="1470" stroke="#991B1B" stroke-width="1"/>
+<text x="60" y="1461" fill="#0F172A" font-size="12" font-weight="700">Return</text>
+<text x="60" y="1484" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="1500" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderId</text>
+<text x="60" y="1516" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId?</text>
+<text x="60" y="1532" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="60" y="1548" fill="#1D4ED8" font-size="10.5" font-weight="600">FK reviewedBy?</text>
+<rect x="312" y="1444" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.3"/>
+<rect x="312" y="1444" width="240" height="26" rx="6" fill="#991B1B" fill-opacity="0.12"/>
+<line x1="312" y1="1470" x2="552" y2="1470" stroke="#991B1B" stroke-width="1"/>
+<text x="322" y="1461" fill="#0F172A" font-size="12" font-weight="700">ReturnItem</text>
+<text x="322" y="1484" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="1500" fill="#1D4ED8" font-size="10.5" font-weight="600">FK returnId</text>
+<text x="322" y="1516" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderItemId</text>
+<text x="322" y="1532" fill="#334155" font-size="10.5" font-weight="400">quantity</text>
+<text x="322" y="1548" fill="#334155" font-size="10.5" font-weight="400">resolution?</text>
+<rect x="574" y="1444" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.3"/>
+<rect x="574" y="1444" width="240" height="26" rx="6" fill="#991B1B" fill-opacity="0.12"/>
+<line x1="574" y1="1470" x2="814" y2="1470" stroke="#991B1B" stroke-width="1"/>
+<text x="584" y="1461" fill="#0F172A" font-size="12" font-weight="700">SellerSettlement</text>
+<text x="584" y="1484" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="1500" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerId</text>
+<text x="584" y="1516" fill="#1D4ED8" font-size="10.5" font-weight="600">FK/UK sellerOrderId</text>
+<text x="584" y="1532" fill="#334155" font-size="10.5" font-weight="400">netAmount</text>
+<text x="584" y="1548" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="584" y="1564" fill="#1D4ED8" font-size="10.5" font-weight="600">FK payoutId?</text>
+<rect x="50" y="1594" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.3"/>
+<rect x="50" y="1594" width="240" height="26" rx="6" fill="#991B1B" fill-opacity="0.12"/>
+<line x1="50" y1="1620" x2="290" y2="1620" stroke="#991B1B" stroke-width="1"/>
+<text x="60" y="1611" fill="#0F172A" font-size="12" font-weight="700">SellerPayout</text>
+<text x="60" y="1634" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="1650" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerId</text>
+<text x="60" y="1666" fill="#1D4ED8" font-size="10.5" font-weight="600">FK payoutAccountId</text>
+<text x="60" y="1682" fill="#334155" font-size="10.5" font-weight="400">amount</text>
+<text x="60" y="1698" fill="#334155" font-size="10.5" font-weight="400">currency</text>
+<text x="60" y="1714" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="890" y="1278" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.3"/>
+<rect x="890" y="1278" width="240" height="26" rx="6" fill="#0E7490" fill-opacity="0.12"/>
+<line x1="890" y1="1304" x2="1130" y2="1304" stroke="#0E7490" stroke-width="1"/>
+<text x="900" y="1295" fill="#0F172A" font-size="12" font-weight="700">DeliveryZone</text>
+<text x="900" y="1318" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="900" y="1334" fill="#334155" font-size="10.5" font-weight="400">name</text>
+<text x="900" y="1350" fill="#334155" font-size="10.5" font-weight="400">country</text>
+<text x="900" y="1366" fill="#334155" font-size="10.5" font-weight="400">fee</text>
+<text x="900" y="1382" fill="#334155" font-size="10.5" font-weight="400">isActive</text>
+<rect x="1152" y="1278" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.3"/>
+<rect x="1152" y="1278" width="240" height="26" rx="6" fill="#0E7490" fill-opacity="0.12"/>
+<line x1="1152" y1="1304" x2="1392" y2="1304" stroke="#0E7490" stroke-width="1"/>
+<text x="1162" y="1295" fill="#0F172A" font-size="12" font-weight="700">PickupPoint</text>
+<text x="1162" y="1318" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1162" y="1334" fill="#334155" font-size="10.5" font-weight="400">name</text>
+<text x="1162" y="1350" fill="#334155" font-size="10.5" font-weight="400">address</text>
+<text x="1162" y="1366" fill="#334155" font-size="10.5" font-weight="400">isActive</text>
+<rect x="1414" y="1278" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.3"/>
+<rect x="1414" y="1278" width="240" height="26" rx="6" fill="#0E7490" fill-opacity="0.12"/>
+<line x1="1414" y1="1304" x2="1654" y2="1304" stroke="#0E7490" stroke-width="1"/>
+<text x="1424" y="1295" fill="#0F172A" font-size="12" font-weight="700">Shipment</text>
+<text x="1424" y="1318" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1424" y="1334" fill="#1D4ED8" font-size="10.5" font-weight="600">FK sellerOrderId</text>
+<text x="1424" y="1350" fill="#1D4ED8" font-size="10.5" font-weight="600">FK assignedDeliveryStaffId?</text>
+<text x="1424" y="1366" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="1424" y="1382" fill="#1D4ED8" font-size="10.5" font-weight="600">FK proofOfDeliveryMediaId?</text>
+<rect x="890" y="1412" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.3"/>
+<rect x="890" y="1412" width="240" height="26" rx="6" fill="#0E7490" fill-opacity="0.12"/>
+<line x1="890" y1="1438" x2="1130" y2="1438" stroke="#0E7490" stroke-width="1"/>
+<text x="900" y="1429" fill="#0F172A" font-size="12" font-weight="700">ShipmentItem</text>
+<text x="900" y="1452" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="900" y="1468" fill="#1D4ED8" font-size="10.5" font-weight="600">FK shipmentId</text>
+<text x="900" y="1484" fill="#1D4ED8" font-size="10.5" font-weight="600">FK orderItemId</text>
+<text x="900" y="1500" fill="#334155" font-size="10.5" font-weight="400">quantity</text>
+<rect x="1152" y="1412" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.3"/>
+<rect x="1152" y="1412" width="240" height="26" rx="6" fill="#0E7490" fill-opacity="0.12"/>
+<line x1="1152" y1="1438" x2="1392" y2="1438" stroke="#0E7490" stroke-width="1"/>
+<text x="1162" y="1429" fill="#0F172A" font-size="12" font-weight="700">DeliveryAttempt</text>
+<text x="1162" y="1452" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1162" y="1468" fill="#1D4ED8" font-size="10.5" font-weight="600">FK shipmentId</text>
+<text x="1162" y="1484" fill="#1D4ED8" font-size="10.5" font-weight="600">FK attemptedBy?</text>
+<text x="1162" y="1500" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<text x="1162" y="1516" fill="#1D4ED8" font-size="10.5" font-weight="600">FK proofMediaId?</text>
+<rect x="50" y="1818" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="50" y="1818" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="50" y1="1844" x2="290" y2="1844" stroke="#86198F" stroke-width="1"/>
+<text x="60" y="1835" fill="#0F172A" font-size="12" font-weight="700">SocialProfile</text>
+<text x="60" y="1858" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="1874" fill="#1D4ED8" font-size="10.5" font-weight="600">FK/UK userId</text>
+<text x="60" y="1890" fill="#334155" font-size="10.5" font-weight="400">displayName</text>
+<text x="60" y="1906" fill="#1D4ED8" font-size="10.5" font-weight="600">FK avatarMediaId?</text>
+<text x="60" y="1922" fill="#1D4ED8" font-size="10.5" font-weight="600">FK coverMediaId?</text>
+<text x="60" y="1938" fill="#334155" font-size="10.5" font-weight="400">visibility</text>
+<rect x="312" y="1818" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="312" y="1818" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="312" y1="1844" x2="552" y2="1844" stroke="#86198F" stroke-width="1"/>
+<text x="322" y="1835" fill="#0F172A" font-size="12" font-weight="700">Post</text>
+<text x="322" y="1858" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="1874" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="322" y="1890" fill="#334155" font-size="10.5" font-weight="400">visibility</text>
+<text x="322" y="1906" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="574" y="1818" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="574" y="1818" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="574" y1="1844" x2="814" y2="1844" stroke="#86198F" stroke-width="1"/>
+<text x="584" y="1835" fill="#0F172A" font-size="12" font-weight="700">PostMedia</text>
+<text x="584" y="1858" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="1874" fill="#1D4ED8" font-size="10.5" font-weight="600">FK postId</text>
+<text x="584" y="1890" fill="#1D4ED8" font-size="10.5" font-weight="600">FK mediaId</text>
+<text x="584" y="1906" fill="#334155" font-size="10.5" font-weight="400">sortOrder</text>
+<rect x="50" y="1968" width="240" height="82" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="50" y="1968" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="50" y1="1994" x2="290" y2="1994" stroke="#86198F" stroke-width="1"/>
+<text x="60" y="1985" fill="#0F172A" font-size="12" font-weight="700">PostLike</text>
+<text x="60" y="2008" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="2024" fill="#1D4ED8" font-size="10.5" font-weight="600">FK postId</text>
+<text x="60" y="2040" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<rect x="312" y="1968" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="312" y="1968" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="312" y1="1994" x2="552" y2="1994" stroke="#86198F" stroke-width="1"/>
+<text x="322" y="1985" fill="#0F172A" font-size="12" font-weight="700">Comment</text>
+<text x="322" y="2008" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="2024" fill="#1D4ED8" font-size="10.5" font-weight="600">FK postId</text>
+<text x="322" y="2040" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="322" y="2056" fill="#1D4ED8" font-size="10.5" font-weight="600">FK parentId?</text>
+<text x="322" y="2072" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="574" y="1968" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="574" y="1968" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="574" y1="1994" x2="814" y2="1994" stroke="#86198F" stroke-width="1"/>
+<text x="584" y="1985" fill="#0F172A" font-size="12" font-weight="700">Connection</text>
+<text x="584" y="2008" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="2024" fill="#1D4ED8" font-size="10.5" font-weight="600">FK requesterId</text>
+<text x="584" y="2040" fill="#1D4ED8" font-size="10.5" font-weight="600">FK recipientId</text>
+<text x="584" y="2056" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="50" y="2102" width="240" height="82" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="50" y="2102" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="50" y1="2128" x2="290" y2="2128" stroke="#86198F" stroke-width="1"/>
+<text x="60" y="2119" fill="#0F172A" font-size="12" font-weight="700">ProfileLike</text>
+<text x="60" y="2142" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="2158" fill="#1D4ED8" font-size="10.5" font-weight="600">FK senderId</text>
+<text x="60" y="2174" fill="#1D4ED8" font-size="10.5" font-weight="600">FK receiverId</text>
+<rect x="312" y="2102" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="312" y="2102" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="312" y1="2128" x2="552" y2="2128" stroke="#86198F" stroke-width="1"/>
+<text x="322" y="2119" fill="#0F172A" font-size="12" font-weight="700">Match</text>
+<text x="322" y="2142" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="2158" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userOneId</text>
+<text x="322" y="2174" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userTwoId</text>
+<text x="322" y="2190" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="574" y="2102" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="574" y="2102" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="574" y1="2128" x2="814" y2="2128" stroke="#86198F" stroke-width="1"/>
+<text x="584" y="2119" fill="#0F172A" font-size="12" font-weight="700">Conversation</text>
+<text x="584" y="2142" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="2158" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userOneId</text>
+<text x="584" y="2174" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userTwoId</text>
+<text x="584" y="2190" fill="#334155" font-size="10.5" font-weight="400">lastMessageAt?</text>
+<rect x="50" y="2220" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#86198F" stroke-width="1.3"/>
+<rect x="50" y="2220" width="240" height="26" rx="6" fill="#86198F" fill-opacity="0.12"/>
+<line x1="50" y1="2246" x2="290" y2="2246" stroke="#86198F" stroke-width="1"/>
+<text x="60" y="2237" fill="#0F172A" font-size="12" font-weight="700">Message</text>
+<text x="60" y="2260" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="2276" fill="#1D4ED8" font-size="10.5" font-weight="600">FK conversationId</text>
+<text x="60" y="2292" fill="#1D4ED8" font-size="10.5" font-weight="600">FK senderId</text>
+<text x="60" y="2308" fill="#1D4ED8" font-size="10.5" font-weight="600">FK mediaId?</text>
+<text x="60" y="2324" fill="#334155" font-size="10.5" font-weight="400">readAt?</text>
+<rect x="890" y="1818" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#3F6212" stroke-width="1.3"/>
+<rect x="890" y="1818" width="240" height="26" rx="6" fill="#3F6212" fill-opacity="0.12"/>
+<line x1="890" y1="1844" x2="1130" y2="1844" stroke="#3F6212" stroke-width="1"/>
+<text x="900" y="1835" fill="#0F172A" font-size="12" font-weight="700">Event</text>
+<text x="900" y="1858" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="900" y="1874" fill="#1D4ED8" font-size="10.5" font-weight="600">FK createdBy</text>
+<text x="900" y="1890" fill="#334155" font-size="10.5" font-weight="400">title</text>
+<text x="900" y="1906" fill="#1D4ED8" font-size="10.5" font-weight="600">FK coverMediaId?</text>
+<text x="900" y="1922" fill="#334155" font-size="10.5" font-weight="400">startsAt</text>
+<text x="900" y="1938" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="1152" y="1818" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#3F6212" stroke-width="1.3"/>
+<rect x="1152" y="1818" width="240" height="26" rx="6" fill="#3F6212" fill-opacity="0.12"/>
+<line x1="1152" y1="1844" x2="1392" y2="1844" stroke="#3F6212" stroke-width="1"/>
+<text x="1162" y="1835" fill="#0F172A" font-size="12" font-weight="700">EventParticipant</text>
+<text x="1162" y="1858" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1162" y="1874" fill="#1D4ED8" font-size="10.5" font-weight="600">FK eventId</text>
+<text x="1162" y="1890" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="1162" y="1906" fill="#334155" font-size="10.5" font-weight="400">status</text>
+<rect x="50" y="2428" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<rect x="50" y="2428" width="240" height="26" rx="6" fill="#374151" fill-opacity="0.12"/>
+<line x1="50" y1="2454" x2="290" y2="2454" stroke="#374151" stroke-width="1"/>
+<text x="60" y="2445" fill="#0F172A" font-size="12" font-weight="700">Media</text>
+<text x="60" y="2468" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="2484" fill="#1D4ED8" font-size="10.5" font-weight="600">FK uploadedBy</text>
+<text x="60" y="2500" fill="#334155" font-size="10.5" font-weight="400">UK storageKey</text>
+<text x="60" y="2516" fill="#334155" font-size="10.5" font-weight="400">mediaType</text>
+<text x="60" y="2532" fill="#334155" font-size="10.5" font-weight="400">visibility</text>
+<text x="60" y="2548" fill="#334155" font-size="10.5" font-weight="400">moderationStatus</text>
+<rect x="312" y="2428" width="240" height="82" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<rect x="312" y="2428" width="240" height="26" rx="6" fill="#374151" fill-opacity="0.12"/>
+<line x1="312" y1="2454" x2="552" y2="2454" stroke="#374151" stroke-width="1"/>
+<text x="322" y="2445" fill="#0F172A" font-size="12" font-weight="700">Block</text>
+<text x="322" y="2468" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="2484" fill="#1D4ED8" font-size="10.5" font-weight="600">FK blockerId</text>
+<text x="322" y="2500" fill="#1D4ED8" font-size="10.5" font-weight="600">FK blockedId</text>
+<rect x="574" y="2428" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<rect x="574" y="2428" width="240" height="26" rx="6" fill="#374151" fill-opacity="0.12"/>
+<line x1="574" y1="2454" x2="814" y2="2454" stroke="#374151" stroke-width="1"/>
+<text x="584" y="2445" fill="#0F172A" font-size="12" font-weight="700">Report</text>
+<text x="584" y="2468" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="2484" fill="#1D4ED8" font-size="10.5" font-weight="600">FK reporterId</text>
+<text x="584" y="2500" fill="#1D4ED8" font-size="10.5" font-weight="600">FK reportedUserId?</text>
+<text x="584" y="2516" fill="#1D4ED8" font-size="10.5" font-weight="600">FK postId?</text>
+<text x="584" y="2532" fill="#1D4ED8" font-size="10.5" font-weight="600">FK messageId?</text>
+<text x="584" y="2548" fill="#1D4ED8" font-size="10.5" font-weight="600">FK reviewedBy?</text>
+<rect x="50" y="2578" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<rect x="50" y="2578" width="240" height="26" rx="6" fill="#374151" fill-opacity="0.12"/>
+<line x1="50" y1="2604" x2="290" y2="2604" stroke="#374151" stroke-width="1"/>
+<text x="60" y="2595" fill="#0F172A" font-size="12" font-weight="700">ModerationAction</text>
+<text x="60" y="2618" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="60" y="2634" fill="#1D4ED8" font-size="10.5" font-weight="600">FK reportId?</text>
+<text x="60" y="2650" fill="#1D4ED8" font-size="10.5" font-weight="600">FK moderatorId</text>
+<text x="60" y="2666" fill="#1D4ED8" font-size="10.5" font-weight="600">FK targetUserId?</text>
+<text x="60" y="2682" fill="#1D4ED8" font-size="10.5" font-weight="600">FK targetPostId?</text>
+<text x="60" y="2698" fill="#334155" font-size="10.5" font-weight="400">actionType</text>
+<rect x="312" y="2578" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<rect x="312" y="2578" width="240" height="26" rx="6" fill="#374151" fill-opacity="0.12"/>
+<line x1="312" y1="2604" x2="552" y2="2604" stroke="#374151" stroke-width="1"/>
+<text x="322" y="2595" fill="#0F172A" font-size="12" font-weight="700">Notification</text>
+<text x="322" y="2618" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="322" y="2634" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId</text>
+<text x="322" y="2650" fill="#334155" font-size="10.5" font-weight="400">type</text>
+<text x="322" y="2666" fill="#334155" font-size="10.5" font-weight="400">isRead</text>
+<rect x="574" y="2578" width="240" height="98" rx="6" fill="#FFFFFF" stroke="#374151" stroke-width="1.3"/>
+<rect x="574" y="2578" width="240" height="26" rx="6" fill="#374151" fill-opacity="0.12"/>
+<line x1="574" y1="2604" x2="814" y2="2604" stroke="#374151" stroke-width="1"/>
+<text x="584" y="2595" fill="#0F172A" font-size="12" font-weight="700">AuditLog</text>
+<text x="584" y="2618" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="584" y="2634" fill="#1D4ED8" font-size="10.5" font-weight="600">FK actorUserId?</text>
+<text x="584" y="2650" fill="#334155" font-size="10.5" font-weight="400">action</text>
+<text x="584" y="2666" fill="#334155" font-size="10.5" font-weight="400">entityType</text>
+<rect x="890" y="2428" width="240" height="130" rx="6" fill="#FFFFFF" stroke="#9D174D" stroke-width="1.3"/>
+<rect x="890" y="2428" width="240" height="26" rx="6" fill="#9D174D" fill-opacity="0.12"/>
+<line x1="890" y1="2454" x2="1130" y2="2454" stroke="#9D174D" stroke-width="1"/>
+<text x="900" y="2445" fill="#0F172A" font-size="12" font-weight="700">Coupon</text>
+<text x="900" y="2468" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="900" y="2484" fill="#334155" font-size="10.5" font-weight="400">UK code</text>
+<text x="900" y="2500" fill="#334155" font-size="10.5" font-weight="400">discountType</text>
+<text x="900" y="2516" fill="#334155" font-size="10.5" font-weight="400">discountValue</text>
+<text x="900" y="2532" fill="#334155" font-size="10.5" font-weight="400">currency?</text>
+<text x="900" y="2548" fill="#334155" font-size="10.5" font-weight="400">isActive</text>
+<rect x="1152" y="2428" width="240" height="114" rx="6" fill="#FFFFFF" stroke="#9D174D" stroke-width="1.3"/>
+<rect x="1152" y="2428" width="240" height="26" rx="6" fill="#9D174D" fill-opacity="0.12"/>
+<line x1="1152" y1="2454" x2="1392" y2="2454" stroke="#9D174D" stroke-width="1"/>
+<text x="1162" y="2445" fill="#0F172A" font-size="12" font-weight="700">CouponRedemption</text>
+<text x="1162" y="2468" fill="#B45309" font-size="10.5" font-weight="700">PK id</text>
+<text x="1162" y="2484" fill="#1D4ED8" font-size="10.5" font-weight="600">FK couponId</text>
+<text x="1162" y="2500" fill="#1D4ED8" font-size="10.5" font-weight="600">FK/UK orderId</text>
+<text x="1162" y="2516" fill="#1D4ED8" font-size="10.5" font-weight="600">FK userId?</text>
+<text x="1162" y="2532" fill="#334155" font-size="10.5" font-weight="400">discountAmount</text>
+<rect x="30" y="2758" width="1644" height="95" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+<text x="46" y="2780" fill="#0F172A" font-size="12.5" font-weight="700">Key Cross-Domain Relationships (see TRENDY_ERD_v1.0.mmd for full edge graph)</text>
+<text x="46" y="2798" fill="#334155" font-size="10.5">• User (G1) → Seller, SellerApplication (G2) | StockMovement (G3) | Cart, Wishlist, Order, OrderStatusHistory (G4) | Return (G5) | Shipment, DeliveryAttempt (G6) | SocialProfile, Post, PostLike, Comment, Connection, ProfileLike, Match, Conversation, Message (G7) | Event, EventParticipant (G8) | Media, Block, Report, ModerationAction, Notification, AuditLog (G9) | CouponRedemption (G10)</text>
+<text x="46" y="2813" fill="#334155" font-size="10.5">• Seller (G2) → Product, SupplierProduct (G3) | SellerOrder, OrderItem (G4) | SellerSettlement, SellerPayout (G5)</text>
+<text x="46" y="2828" fill="#334155" font-size="10.5">• Order / SellerOrder / OrderItem (G4) → SupplierOrder, SupplierOrderItem (G3) | Payment, Return, ReturnItem, Refund, SellerSettlement (G5) | Shipment, ShipmentItem (G6) | CouponRedemption (G10)</text>
+<text x="46" y="2843" fill="#334155" font-size="10.5">• Media (G9) → User (G1) | Seller (G2) | Category, ProductImage (G3) | Shipment, DeliveryAttempt (G6) | SocialProfile, PostMedia, Message (G7) | Event (G8)</text>
+</svg>

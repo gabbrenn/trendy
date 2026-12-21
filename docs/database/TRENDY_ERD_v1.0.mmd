@@ -1,0 +1,619 @@
+erDiagram
+    %% =========================================================================
+    %% TRENDY Database ERD (v1.0) - Baseline v2.2
+    %% Organized into 10 logical groups (60 entities, 116 FK relationships)
+    %% =========================================================================
+
+    %% -------------------------------------------------------------------------
+    %% 1. Identity and access
+    %% -------------------------------------------------------------------------
+    User {
+        uuid id PK
+        string email UK "nullable"
+        string phone UK "nullable"
+        string passwordHash
+        uuid avatarMediaId FK "nullable -> Media"
+        enum accountStatus
+        enum ageVerificationStatus
+        datetime deletedAt "nullable"
+    }
+    Session {
+        uuid id PK
+        uuid userId FK
+        string tokenHash UK
+        datetime expiresAt
+        datetime revokedAt "nullable"
+    }
+    AuthToken {
+        uuid id PK
+        uuid userId FK
+        enum purpose
+        string tokenHash UK
+        datetime expiresAt
+        datetime usedAt "nullable"
+    }
+    CustomerAddress {
+        uuid id PK
+        uuid userId FK
+        string recipientName
+        string phone
+        string province
+        string district
+        boolean isDefault
+    }
+    AgeVerification {
+        uuid id PK
+        uuid userId FK
+        string provider
+        enum method
+        enum status
+        uuid reviewedBy FK "nullable -> User"
+    }
+    ConsentRecord {
+        uuid id PK
+        uuid userId FK
+        enum consentType
+        string documentVersion
+        boolean accepted
+    }
+    UserStaffRole {
+        uuid id PK
+        uuid userId FK
+        enum role
+        uuid assignedBy FK "nullable -> User"
+    }
+
+    User ||--o{ Session : "owns"
+    User ||--o{ AuthToken : "has"
+    User ||--o{ CustomerAddress : "saves"
+    User ||--o{ AgeVerification : "verifies"
+    User |o--o{ AgeVerification : "reviews"
+    User ||--o{ ConsentRecord : "records"
+    User ||--o{ UserStaffRole : "holds"
+    User |o--o{ UserStaffRole : "assigns"
+
+    %% -------------------------------------------------------------------------
+    %% 2. Sellers and marketplace
+    %% -------------------------------------------------------------------------
+    Seller {
+        uuid id PK
+        uuid ownerUserId FK
+        enum sellerType
+        string storeName
+        string storeSlug UK
+        uuid logoMediaId FK "nullable -> Media"
+        uuid bannerMediaId FK "nullable -> Media"
+        enum verificationStatus
+        enum status
+        decimal commissionRate
+    }
+    SellerApplication {
+        uuid id PK
+        uuid userId FK
+        string proposedStoreName
+        enum businessType
+        enum status
+        uuid reviewedBy FK "nullable -> User"
+    }
+    SellerPayoutAccount {
+        uuid id PK
+        uuid sellerId FK
+        string provider
+        string accountReferenceEncrypted
+        enum status
+        boolean isDefault
+    }
+
+    User ||--o{ Seller : "owns"
+    User ||--o{ SellerApplication : "submits"
+    User |o--o{ SellerApplication : "reviews"
+    Seller ||--o{ SellerPayoutAccount : "configures"
+
+    %% -------------------------------------------------------------------------
+    %% 3. Catalogue and inventory
+    %% -------------------------------------------------------------------------
+    Category {
+        uuid id PK
+        uuid parentId FK "nullable -> Category"
+        string name
+        string slug
+        uuid imageMediaId FK "nullable -> Media"
+        boolean isActive
+    }
+    Product {
+        uuid id PK
+        uuid sellerId FK
+        uuid categoryId FK
+        string name
+        string slug
+        enum productType
+        boolean ageRestricted
+        enum status
+    }
+    ProductVariant {
+        uuid id PK
+        uuid productId FK
+        string sku
+        decimal price
+        boolean isActive
+    }
+    ProductImage {
+        uuid id PK
+        uuid productId FK
+        uuid mediaId FK
+        int sortOrder
+        boolean isPrimary
+    }
+    Supplier {
+        uuid id PK
+        string name
+        enum status
+        enum integrationType
+    }
+    SupplierProduct {
+        uuid id PK
+        uuid sellerId FK
+        uuid supplierId FK
+        uuid productVariantId FK
+        string supplierSku
+        decimal supplierCost
+        string currency
+        enum status
+    }
+    StockLevel {
+        uuid id PK
+        uuid productVariantId FK,UK
+        int quantityOnHand
+        int quantityReserved
+    }
+    StockMovement {
+        uuid id PK
+        uuid productVariantId FK
+        enum movementType
+        int quantity
+        uuid performedBy FK "nullable -> User"
+    }
+    SupplierOrder {
+        uuid id PK
+        uuid supplierId FK
+        uuid sellerOrderId FK
+        enum status
+        decimal totalCost
+        string currency
+    }
+    SupplierOrderItem {
+        uuid id PK
+        uuid supplierOrderId FK
+        uuid orderItemId FK
+        uuid supplierProductId FK
+        int quantity
+        decimal unitCost
+    }
+
+    Category |o--o{ Category : "parent of"
+    Seller ||--o{ Product : "lists"
+    Category ||--o{ Product : "categorizes"
+    Product ||--o{ ProductVariant : "has"
+    Product ||--o{ ProductImage : "has"
+    Seller ||--o{ SupplierProduct : "maps"
+    Supplier ||--o{ SupplierProduct : "supplies"
+    ProductVariant ||--o{ SupplierProduct : "sourced via"
+    ProductVariant ||--|| StockLevel : "tracks"
+    ProductVariant ||--o{ StockMovement : "logs"
+    User |o--o{ StockMovement : "performs"
+    Supplier ||--o{ SupplierOrder : "receives"
+    SupplierOrder ||--o{ SupplierOrderItem : "contains"
+    SupplierProduct ||--o{ SupplierOrderItem : "ordered via"
+
+    %% -------------------------------------------------------------------------
+    %% 4. Cart and orders
+    %% -------------------------------------------------------------------------
+    Cart {
+        uuid id PK
+        uuid userId FK "nullable -> User"
+        string guestTokenHash "nullable"
+        enum status
+    }
+    CartItem {
+        uuid id PK
+        uuid cartId FK
+        uuid productVariantId FK
+        int quantity
+    }
+    Wishlist {
+        uuid id PK
+        uuid userId FK,UK
+    }
+    WishlistItem {
+        uuid id PK
+        uuid wishlistId FK
+        uuid productId FK
+    }
+    Order {
+        uuid id PK
+        string orderNumber UK
+        uuid userId FK "nullable -> User"
+        enum status
+        decimal subtotal
+        decimal deliveryFee
+        decimal discountTotal
+        decimal grandTotal
+        string currency
+        enum deliveryMethod
+        uuid deliveryZoneId FK "nullable -> DeliveryZone"
+        uuid pickupPointId FK "nullable -> PickupPoint"
+    }
+    SellerOrder {
+        uuid id PK
+        uuid orderId FK
+        uuid sellerId FK
+        enum status
+    }
+    OrderItem {
+        uuid id PK
+        uuid orderId FK
+        uuid sellerOrderId FK
+        uuid productVariantId FK "nullable -> ProductVariant"
+        uuid sellerId FK
+        int quantity
+        decimal unitPrice
+        decimal commissionRate
+        decimal commissionAmount
+        decimal sellerAmount
+        enum fulfillmentSource
+        enum fulfillmentStatus
+    }
+    OrderStatusHistory {
+        uuid id PK
+        uuid orderId FK
+        string previousStatus "nullable"
+        string newStatus
+        uuid changedBy FK "nullable -> User"
+    }
+
+    User |o--o{ Cart : "owns"
+    Cart ||--o{ CartItem : "contains"
+    ProductVariant ||--o{ CartItem : "added to"
+    User ||--|| Wishlist : "owns"
+    Wishlist ||--o{ WishlistItem : "contains"
+    Product ||--o{ WishlistItem : "saved in"
+    User |o--o{ Order : "places"
+    Order ||--o{ SellerOrder : "splits into"
+    Seller ||--o{ SellerOrder : "fulfills"
+    Order ||--o{ OrderItem : "contains"
+    SellerOrder ||--o{ OrderItem : "includes"
+    ProductVariant |o--o{ OrderItem : "snapshot of"
+    Seller ||--o{ OrderItem : "sells"
+    Order ||--o{ OrderStatusHistory : "tracks"
+    User |o--o{ OrderStatusHistory : "changes"
+    SellerOrder ||--o{ SupplierOrder : "fulfilled by"
+    OrderItem ||--o{ SupplierOrderItem : "sourced by"
+
+    %% -------------------------------------------------------------------------
+    %% 5. Payments, returns and payouts
+    %% -------------------------------------------------------------------------
+    Payment {
+        uuid id PK
+        uuid orderId FK
+        string provider
+        decimal amount
+        string currency
+        enum method
+        enum status
+    }
+    PaymentEvent {
+        uuid id PK
+        uuid paymentId FK "nullable -> Payment"
+        string provider
+        string providerEventId
+        enum processingStatus
+    }
+    Refund {
+        uuid id PK
+        uuid paymentId FK
+        uuid orderItemId FK "nullable -> OrderItem"
+        uuid returnId FK "nullable -> Return"
+        decimal amount
+        enum status
+    }
+    Return {
+        uuid id PK
+        uuid orderId FK
+        uuid userId FK "nullable -> User"
+        enum status
+        uuid reviewedBy FK "nullable -> User"
+    }
+    ReturnItem {
+        uuid id PK
+        uuid returnId FK
+        uuid orderItemId FK
+        int quantity
+        enum condition "nullable"
+        enum resolution "nullable"
+    }
+    SellerSettlement {
+        uuid id PK
+        uuid sellerId FK
+        uuid sellerOrderId FK,UK
+        decimal grossAmount
+        decimal commissionAmount
+        decimal adjustmentAmount
+        decimal netAmount
+        enum status
+        uuid payoutId FK "nullable -> SellerPayout"
+    }
+    SellerPayout {
+        uuid id PK
+        uuid sellerId FK
+        uuid payoutAccountId FK
+        decimal amount
+        string currency
+        enum status
+    }
+
+    Order ||--o{ Payment : "paid via"
+    Payment |o--o{ PaymentEvent : "logs"
+    Payment ||--o{ Refund : "refunds"
+    OrderItem |o--o{ Refund : "refunded by"
+    Return |o--o{ Refund : "triggers"
+    Order ||--o{ Return : "receives"
+    User |o--o{ Return : "requests"
+    User |o--o{ Return : "reviews"
+    Return ||--o{ ReturnItem : "contains"
+    OrderItem ||--o{ ReturnItem : "returned in"
+    Seller ||--o{ SellerSettlement : "earns"
+    SellerOrder ||--|| SellerSettlement : "settled by"
+    SellerPayout |o--o{ SellerSettlement : "settles"
+    Seller ||--o{ SellerPayout : "receives"
+    SellerPayoutAccount ||--o{ SellerPayout : "disburses to"
+
+    %% -------------------------------------------------------------------------
+    %% 6. Delivery and fulfillment
+    %% -------------------------------------------------------------------------
+    DeliveryZone {
+        uuid id PK
+        string name
+        string country
+        decimal fee
+        boolean isActive
+    }
+    PickupPoint {
+        uuid id PK
+        string name
+        string address
+        boolean isActive
+    }
+    Shipment {
+        uuid id PK
+        uuid sellerOrderId FK
+        uuid assignedDeliveryStaffId FK "nullable -> User"
+        enum status
+        uuid proofOfDeliveryMediaId FK "nullable -> Media"
+    }
+    ShipmentItem {
+        uuid id PK
+        uuid shipmentId FK
+        uuid orderItemId FK
+        int quantity
+    }
+    DeliveryAttempt {
+        uuid id PK
+        uuid shipmentId FK
+        uuid attemptedBy FK "nullable -> User"
+        enum status
+        uuid proofMediaId FK "nullable -> Media"
+    }
+
+    DeliveryZone |o--o{ Order : "delivers"
+    PickupPoint |o--o{ Order : "collects"
+    SellerOrder ||--o{ Shipment : "shipped via"
+    User |o--o{ Shipment : "assigned to"
+    Shipment ||--o{ ShipmentItem : "packs"
+    OrderItem ||--o{ ShipmentItem : "shipped in"
+    Shipment ||--o{ DeliveryAttempt : "attempts"
+    User |o--o{ DeliveryAttempt : "performs"
+
+    %% -------------------------------------------------------------------------
+    %% 7. TRENDY Connect
+    %% -------------------------------------------------------------------------
+    SocialProfile {
+        uuid id PK
+        uuid userId FK,UK
+        string displayName
+        uuid avatarMediaId FK "nullable -> Media"
+        uuid coverMediaId FK "nullable -> Media"
+        enum visibility
+        boolean discoveryEnabled
+    }
+    Post {
+        uuid id PK
+        uuid userId FK
+        enum visibility
+        enum status
+    }
+    PostMedia {
+        uuid id PK
+        uuid postId FK
+        uuid mediaId FK
+        int sortOrder
+    }
+    PostLike {
+        uuid id PK
+        uuid postId FK
+        uuid userId FK
+    }
+    Comment {
+        uuid id PK
+        uuid postId FK
+        uuid userId FK
+        uuid parentId FK "nullable -> Comment"
+        enum status
+    }
+    Connection {
+        uuid id PK
+        uuid requesterId FK
+        uuid recipientId FK
+        enum status
+    }
+    ProfileLike {
+        uuid id PK
+        uuid senderId FK
+        uuid receiverId FK
+    }
+    Match {
+        uuid id PK
+        uuid userOneId FK
+        uuid userTwoId FK
+        enum status
+    }
+    Conversation {
+        uuid id PK
+        uuid userOneId FK
+        uuid userTwoId FK
+        datetime lastMessageAt "nullable"
+    }
+    Message {
+        uuid id PK
+        uuid conversationId FK
+        uuid senderId FK
+        uuid mediaId FK "nullable -> Media"
+    }
+
+    User ||--|| SocialProfile : "has"
+    User ||--o{ Post : "authors"
+    Post ||--o{ PostMedia : "attaches"
+    Post ||--o{ PostLike : "receives"
+    User ||--o{ PostLike : "gives"
+    Post ||--o{ Comment : "has"
+    User ||--o{ Comment : "writes"
+    Comment |o--o{ Comment : "replies to"
+    User ||--o{ Connection : "requests"
+    User ||--o{ Connection : "receives"
+    User ||--o{ ProfileLike : "sends"
+    User ||--o{ ProfileLike : "receives"
+    User ||--o{ Match : "userOne"
+    User ||--o{ Match : "userTwo"
+    User ||--o{ Conversation : "userOne"
+    User ||--o{ Conversation : "userTwo"
+    Conversation ||--o{ Message : "contains"
+    User ||--o{ Message : "sends"
+
+    %% -------------------------------------------------------------------------
+    %% 8. Events and community
+    %% -------------------------------------------------------------------------
+    Event {
+        uuid id PK
+        uuid createdBy FK
+        string title
+        uuid coverMediaId FK "nullable -> Media"
+        datetime startsAt
+        datetime endsAt
+        enum visibility
+        enum status
+    }
+    EventParticipant {
+        uuid id PK
+        uuid eventId FK
+        uuid userId FK
+        enum status
+    }
+
+    User ||--o{ Event : "organizes"
+    Event ||--o{ EventParticipant : "has"
+    User ||--o{ EventParticipant : "joins"
+
+    %% -------------------------------------------------------------------------
+    %% 9. Media, safety and notifications
+    %% -------------------------------------------------------------------------
+    Media {
+        uuid id PK
+        uuid uploadedBy FK
+        string storageKey UK
+        enum mediaType
+        enum visibility
+        enum moderationStatus
+    }
+    Block {
+        uuid id PK
+        uuid blockerId FK
+        uuid blockedId FK
+    }
+    Report {
+        uuid id PK
+        uuid reporterId FK
+        uuid reportedUserId FK "nullable -> User"
+        uuid postId FK "nullable -> Post"
+        uuid messageId FK "nullable -> Message"
+        enum reason
+        enum status
+        uuid reviewedBy FK "nullable -> User"
+    }
+    ModerationAction {
+        uuid id PK
+        uuid reportId FK "nullable -> Report"
+        uuid moderatorId FK
+        uuid targetUserId FK "nullable -> User"
+        uuid targetPostId FK "nullable -> Post"
+        enum actionType
+    }
+    Notification {
+        uuid id PK
+        uuid userId FK
+        enum type
+        boolean isRead
+    }
+    AuditLog {
+        uuid id PK
+        uuid actorUserId FK "nullable -> User"
+        string action
+        string entityType
+    }
+
+    User ||--o{ Media : "uploads"
+    Media |o--o{ User : "avatar"
+    Media |o--o{ Seller : "logo/banner"
+    Media |o--o{ Category : "image"
+    Media ||--o{ ProductImage : "renders"
+    Media |o--o{ Shipment : "POD"
+    Media |o--o{ DeliveryAttempt : "attempt proof"
+    Media |o--o{ SocialProfile : "avatar/cover"
+    Media ||--o{ PostMedia : "post asset"
+    Media |o--o{ Message : "attachment"
+    Media |o--o{ Event : "cover"
+
+    User ||--o{ Block : "blocks"
+    User ||--o{ Block : "blocked by"
+    User ||--o{ Report : "files"
+    User |o--o{ Report : "reported"
+    Post |o--o{ Report : "reported"
+    Message |o--o{ Report : "reported"
+    User |o--o{ Report : "reviews"
+    Report |o--o{ ModerationAction : "leads to"
+    User ||--o{ ModerationAction : "executes"
+    User |o--o{ ModerationAction : "sanctioned"
+    Post |o--o{ ModerationAction : "moderated"
+    User ||--o{ Notification : "receives"
+    User |o--o{ AuditLog : "performs"
+
+    %% -------------------------------------------------------------------------
+    %% 10. Discounts and coupons
+    %% -------------------------------------------------------------------------
+    Coupon {
+        uuid id PK
+        string code UK
+        enum discountType
+        decimal discountValue
+        string currency "nullable"
+        boolean isActive
+    }
+    CouponRedemption {
+        uuid id PK
+        uuid couponId FK
+        uuid orderId FK,UK
+        uuid userId FK "nullable -> User"
+        decimal discountAmount
+    }
+
+    Coupon ||--o{ CouponRedemption : "redeemed via"
+    Order ||--|| CouponRedemption : "applies"
+    User |o--o{ CouponRedemption : "uses"

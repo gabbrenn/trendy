@@ -1,0 +1,99 @@
+import { Heart, ShoppingCart, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import type { StoreProduct } from '../../types/storefront';
+import { formatRwf } from '../../utils/format';
+
+interface ProductCardProps {
+  product: StoreProduct;
+  isWishlisted?: boolean;
+  onToggleWishlist?: (productId: string) => void;
+  onAddToCart?: (product: StoreProduct) => void;
+}
+
+const BADGE_STYLES: Record<NonNullable<StoreProduct['badge']>, string> = {
+  'Best Seller': 'bg-[#B52E65] text-white',
+  New: 'bg-[#15803D] text-white',
+  'Top Rated': 'bg-[#9D174D] text-white',
+  'Limited Stock': 'bg-[#C2255C] text-white',
+};
+
+export function ProductCard({
+  product,
+  isWishlisted = false,
+  onToggleWishlist,
+  onAddToCart,
+}: ProductCardProps) {
+  return (
+    <article
+      className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all duration-200 hover:border-[var(--brand-magenta)]/60"
+      style={{ boxShadow: 'var(--shadow-card)' }}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-[var(--bg-surface-elevated)]">
+        <Link to={`/products/${product.slug}`} className="block h-full w-full">
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            loading="lazy"
+          />
+        </Link>
+
+        {product.badge && (
+          <span
+            className={`absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${BADGE_STYLES[product.badge]}`}
+          >
+            {product.badge}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={() => onToggleWishlist?.(product.id)}
+          aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          className="absolute top-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] transition-colors hover:border-[var(--brand-magenta)] hover:text-[var(--brand-magenta)]"
+        >
+          <Heart
+            className="h-4 w-4"
+            fill={isWishlisted ? '#B52E65' : 'none'}
+            stroke={isWishlisted ? '#B52E65' : 'currentColor'}
+          />
+        </button>
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <Link
+          to={`/products/${product.slug}`}
+          className="line-clamp-1 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--brand-magenta)]"
+        >
+          {product.name}
+        </Link>
+
+        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+          <div className="flex items-center gap-0.5 text-amber-400" aria-label={`Rated ${product.rating} out of 5`}>
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <Star
+                key={idx}
+                className="h-3.5 w-3.5"
+                fill={idx < Math.round(product.rating) ? 'currentColor' : 'none'}
+              />
+            ))}
+          </div>
+          <span>({product.reviewCount})</span>
+        </div>
+
+        <p className="mt-2 text-base font-bold text-[var(--text-primary)]">
+          {formatRwf(product.priceRwf)}
+        </p>
+
+        <button
+          type="button"
+          onClick={() => onAddToCart?.(product)}
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--brand-magenta)] hover:bg-[var(--brand-magenta)] hover:text-white"
+        >
+          <ShoppingCart className="h-3.5 w-3.5" />
+          Add to Cart
+        </button>
+      </div>
+    </article>
+  );
+}

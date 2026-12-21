@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --bg-page: #fdf7f9;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f9edf2;
+  --bg-announcement: #faf0f4;
+  --bg-footer: #faf0f4;
+  --text-primary: #3b1024;
+  --text-secondary: #66344b;
+  --text-muted: #8c6275;
+  --border-subtle: #ebd6df;
+  --border-strong: #d9b6c5;
+  --brand-burgundy: #49152d;
+  --brand-magenta: #b52e65;
+  --brand-magenta-hover: #9b2455;
+  --brand-ivory: #f3e9ed;
+  --shadow-card: 0 4px 20px rgba(73, 21, 45, 0.06);
+}
+
+[data-theme="dark"] {
+  --bg-page: #100a0d;
+  --bg-surface: #180c12;
+  --bg-surface-elevated: #24111a;
+  --bg-announcement: #0b0609;
+  --bg-footer: #12090d;
+  --text-primary: #f3e9ed;
+  --text-secondary: #d4bec7;
+  --text-muted: #9c7e8c;
+  --border-subtle: #381827;
+  --border-strong: #542239;
+  --brand-burgundy: #49152d;
+  --brand-magenta: #b52e65;
+  --brand-magenta-hover: #cc3874;
+  --brand-ivory: #f3e9ed;
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
