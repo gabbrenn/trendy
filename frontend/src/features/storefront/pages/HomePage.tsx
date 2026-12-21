@@ -121,7 +121,7 @@ export function HomePage({ wishlistIds, onToggleWishlist, onAddToCart }: HomePag
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {STORE_CATEGORIES.map((category) => (
             <CategoryCard key={category.id} category={category} />
           ))}
@@ -143,7 +143,7 @@ export function HomePage({ wishlistIds, onToggleWishlist, onAddToCart }: HomePag
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {featuredProducts.map((product) => (
             <ProductCard
               key={product.id}
@@ -197,7 +197,7 @@ export function HomePage({ wishlistIds, onToggleWishlist, onAddToCart }: HomePag
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {tabProducts.map((product) => (
             <ProductCard
               key={product.id}

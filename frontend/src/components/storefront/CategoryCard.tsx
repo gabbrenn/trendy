@@ -31,18 +31,20 @@ export function CategoryCard({ category }: CategoryCardProps) {
         />
       </div>
 
-      <div className="flex items-center gap-3 p-4">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-elevated)] text-[var(--brand-magenta)]">
-          <Icon className="h-4 w-4" />
+      <div className="flex items-center gap-2 p-2.5 sm:gap-3 sm:p-4">
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-elevated)] text-[var(--brand-magenta)] sm:h-9 sm:w-9">
+          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </span>
 
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+          <h3 className="truncate text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
             {category.name}
           </h3>
-          <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] transition-colors group-hover:text-[var(--brand-magenta)]">
-            Explore Collection
-            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+          <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-[var(--text-secondary)] transition-colors group-hover:text-[var(--brand-magenta)] sm:text-xs">
+            <span className="truncate">
+              Explore<span className="hidden sm:inline"> Collection</span>
+            </span>
+            <ArrowRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5" />
           </span>
         </div>
       </div>

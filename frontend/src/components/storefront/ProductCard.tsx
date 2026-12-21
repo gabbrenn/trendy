@@ -40,7 +40,7 @@ export function ProductCard({
 
         {product.badge && (
           <span
-            className={`absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${BADGE_STYLES[product.badge]}`}
+            className={`absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide sm:top-3 sm:left-3 sm:px-2.5 sm:text-[11px] ${BADGE_STYLES[product.badge]}`}
           >
             {product.badge}
           </span>
@@ -50,30 +50,30 @@ export function ProductCard({
           type="button"
           onClick={() => onToggleWishlist?.(product.id)}
           aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className="absolute top-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] transition-colors hover:border-[var(--brand-magenta)] hover:text-[var(--brand-magenta)]"
+          className="absolute top-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-[var(--text-primary)] transition-colors hover:border-[var(--brand-magenta)] hover:text-[var(--brand-magenta)] sm:top-2.5 sm:right-2.5 sm:h-8 sm:w-8"
         >
           <Heart
-            className="h-4 w-4"
+            className="h-3.5 w-3.5 sm:h-4 sm:w-4"
             fill={isWishlisted ? '#B52E65' : 'none'}
             stroke={isWishlisted ? '#B52E65' : 'currentColor'}
           />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
         <Link
           to={`/products/${product.slug}`}
-          className="line-clamp-1 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--brand-magenta)]"
+          className="line-clamp-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--brand-magenta)] sm:text-sm"
         >
           {product.name}
         </Link>
 
-        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+        <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--text-muted)] sm:mt-1.5 sm:gap-1.5 sm:text-xs">
           <div className="flex items-center gap-0.5 text-amber-400" aria-label={`Rated ${product.rating} out of 5`}>
             {Array.from({ length: 5 }).map((_, idx) => (
               <Star
                 key={idx}
-                className="h-3.5 w-3.5"
+                className="h-3 w-3 sm:h-3.5 sm:w-3.5"
                 fill={idx < Math.round(product.rating) ? 'currentColor' : 'none'}
               />
             ))}
@@ -81,14 +81,14 @@ export function ProductCard({
           <span>({product.reviewCount})</span>
         </div>
 
-        <p className="mt-2 text-base font-bold text-[var(--text-primary)]">
+        <p className="mt-1.5 text-sm font-bold text-[var(--text-primary)] sm:mt-2 sm:text-base">
           {formatRwf(product.priceRwf)}
         </p>
 
         <button
           type="button"
           onClick={() => onAddToCart?.(product)}
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--brand-magenta)] hover:bg-[var(--brand-magenta)] hover:text-white"
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--brand-magenta)] hover:bg-[var(--brand-magenta)] hover:text-white sm:mt-4 sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
         >
           <ShoppingCart className="h-3.5 w-3.5" />
           Add to Cart
