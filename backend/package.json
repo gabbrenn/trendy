@@ -18,11 +18,11 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "db:generate": "dotenv -e .env -- prisma generate",
-    "db:validate": "dotenv -e .env -- prisma validate",
-    "db:migrate:dev": "dotenv -e .env -- prisma migrate dev",
-    "db:migrate:deploy": "dotenv -e .env -- prisma migrate deploy",
-    "db:check": "dotenv -e .env -- prisma db execute --schema=prisma/schema.prisma --stdin"
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:check": "prisma db execute --schema=prisma/schema.prisma --stdin"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
