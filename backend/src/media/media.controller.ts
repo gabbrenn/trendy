@@ -18,12 +18,19 @@ export class MediaController {
   async serveMedia(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<StreamableFile> {
-    const { media, filePath } = await this.mediaService.getMediaForServing(id);
+  ): Promise<StreamableFile | void> {
+    const { media, filePath, externalUrl } =
+      await this.mediaService.getMediaForServing(id);
+
+    if (externalUrl) {
+      res.redirect(externalUrl);
+      return;
+    }
+
     res.set({
       'Content-Type': media.mimeType,
       'Cache-Control': 'public, max-age=86400',
     });
-    return new StreamableFile(createReadStream(filePath));
+    return new StreamableFile(createReadStream(filePath!));
   }
 }
