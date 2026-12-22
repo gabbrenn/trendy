@@ -45,6 +45,8 @@ Thumbs.db
 # Temporary files
 tmp/
 temp/
+uploads/
+backend/uploads/
 .nestjs/
 .eslintcache
 .turbo/

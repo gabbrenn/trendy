@@ -1,14 +1,24 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { AccountStatus, AuthTokenPurpose, UserRole, type User } from '@prisma/client';
+import {
+  AccountStatus,
+  AuthTokenPurpose,
+  UserRole,
+  type User,
+} from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomInt } from 'crypto';
+import {
+  buildPasswordResetEmailTemplate,
+  buildVerificationEmailTemplate,
+} from '../mail/email-templates';
 import { PrismaService } from '../prisma/prisma.service';
 import type {
   ForgotPasswordDto,
@@ -20,7 +30,11 @@ import type {
   VerifyPhoneConfirmDto,
   VerifyPhoneRequestDto,
 } from './dto/auth.dto';
-import type { AuthSessionResult, JwtPayload, SanitizedUser } from './interfaces/auth.types';
+import type {
+  AuthSessionResult,
+  JwtPayload,
+  SanitizedUser,
+} from './interfaces/auth.types';
 import { AuthNotificationService } from './providers/auth-notification.service';
 
 const BCRYPT_ROUNDS = 12;
@@ -42,29 +56,35 @@ export class AuthService {
     private readonly notifications: AuthNotificationService,
   ) {}
 
-  async register(dto: RegisterDto, ctx: SessionClientContext): Promise<AuthSessionResult> {
+  async register(
+    dto: RegisterDto,
+    ctx: SessionClientContext,
+  ): Promise<AuthSessionResult> {
     const email = dto.email?.trim().toLowerCase() || null;
     const phone = dto.phone?.trim() || null;
 
     if (!email && !phone) {
-      throw new BadRequestException('Please provide an email address or phone number.');
+      throw new BadRequestException(
+        'Please provide an email address or phone number.',
+      );
     }
 
     const existing = await this.prisma.user.findFirst({
       where: {
-        OR: [
-          ...(email ? [{ email }] : []),
-          ...(phone ? [{ phone }] : []),
-        ],
+        OR: [...(email ? [{ email }] : []), ...(phone ? [{ phone }] : [])],
       },
       select: { id: true, email: true, phone: true },
     });
 
     if (existing) {
       if (email && existing.email === email) {
-        throw new ConflictException('An account with this email address already exists.');
+        throw new ConflictException(
+          'An account with this email address already exists.',
+        );
       }
-      throw new ConflictException('An account with this phone number already exists.');
+      throw new ConflictException(
+        'An account with this phone number already exists.',
+      );
     }
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
@@ -92,7 +112,10 @@ export class AuthService {
     return this.createSessionTokens(user, ctx);
   }
 
-  async login(dto: LoginDto, ctx: SessionClientContext): Promise<AuthSessionResult> {
+  async login(
+    dto: LoginDto,
+    ctx: SessionClientContext,
+  ): Promise<AuthSessionResult> {
     const rawIdentifier = dto.identifier.trim();
     const isEmail = rawIdentifier.includes('@');
     const normalized = isEmail ? rawIdentifier.toLowerCase() : rawIdentifier;
@@ -105,13 +128,26 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials.');
     }
 
-    const passwordMatches = await bcrypt.compare(dto.password, user.passwordHash);
+    const passwordMatches = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
     if (!passwordMatches) {
       throw new UnauthorizedException('Invalid credentials.');
     }
 
     if (user.accountStatus !== AccountStatus.ACTIVE) {
-      throw new UnauthorizedException('Your account is not active. Please contact support.');
+      throw new UnauthorizedException(
+        'Your account is not active. Please contact support.',
+      );
+    }
+
+    const requireEmailVerification =
+      this.config.get<string>('REQUIRE_EMAIL_VERIFICATION', 'false') === 'true';
+    if (requireEmailVerification && user.email && !user.emailVerifiedAt) {
+      throw new ForbiddenException(
+        'Please verify your email address before signing in.',
+      );
     }
 
     const updatedUser = await this.prisma.user.update({
@@ -122,7 +158,10 @@ export class AuthService {
     return this.createSessionTokens(updatedUser, ctx);
   }
 
-  async refresh(refreshToken: string | undefined, ctx: SessionClientContext): Promise<AuthSessionResult> {
+  async refresh(
+    refreshToken: string | undefined,
+    ctx: SessionClientContext,
+  ): Promise<AuthSessionResult> {
     if (!refreshToken) {
       throw new UnauthorizedException('Refresh token is missing.');
     }
@@ -143,7 +182,9 @@ export class AuthService {
         where: { userId: existingSession.userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      throw new UnauthorizedException('Refresh token reuse detected. Please sign in again.');
+      throw new UnauthorizedException(
+        'Refresh token reuse detected. Please sign in again.',
+      );
     }
 
     if (existingSession.expiresAt <= new Date()) {
@@ -181,6 +222,11 @@ export class AuthService {
   async getMe(userId: string): Promise<SanitizedUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
+      include: {
+        avatarMedia: {
+          select: { url: true },
+        },
+      },
     });
 
     if (!user || user.deletedAt) {
@@ -190,7 +236,10 @@ export class AuthService {
     return this.sanitizeUser(user);
   }
 
-  async requestEmailVerification(userId: string, dto: VerifyEmailRequestDto): Promise<{ message: string }> {
+  async requestEmailVerification(
+    userId: string,
+    dto: VerifyEmailRequestDto,
+  ): Promise<{ message: string }> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user || user.deletedAt) {
       throw new UnauthorizedException('User account not found.');
@@ -198,7 +247,9 @@ export class AuthService {
 
     const targetEmail = dto.email?.trim().toLowerCase() || user.email;
     if (!targetEmail) {
-      throw new BadRequestException('No email address is associated with this account.');
+      throw new BadRequestException(
+        'No email address is associated with this account.',
+      );
     }
 
     if (user.emailVerifiedAt && user.email === targetEmail) {
@@ -206,10 +257,15 @@ export class AuthService {
     }
 
     await this.issueEmailVerificationToken(user.id, targetEmail);
-    return { message: 'Verification instructions have been sent to your email address.' };
+    return {
+      message:
+        'Verification instructions have been sent to your email address.',
+    };
   }
 
-  async confirmEmailVerification(dto: VerifyEmailConfirmDto): Promise<{ message: string }> {
+  async confirmEmailVerification(
+    dto: VerifyEmailConfirmDto,
+  ): Promise<{ message: string }> {
     const tokenHash = this.hashToken(dto.token.trim());
     const record = await this.prisma.authToken.findUnique({
       where: { tokenHash },
@@ -222,7 +278,9 @@ export class AuthService {
       record.usedAt ||
       record.expiresAt <= new Date()
     ) {
-      throw new BadRequestException('Invalid or expired email verification token.');
+      throw new BadRequestException(
+        'Invalid or expired email verification token.',
+      );
     }
 
     await this.prisma.$transaction([
@@ -234,7 +292,9 @@ export class AuthService {
         where: { id: record.userId },
         data: {
           emailVerifiedAt: new Date(),
-          ...(record.destination && !record.user.email ? { email: record.destination } : {}),
+          ...(record.destination && !record.user.email
+            ? { email: record.destination }
+            : {}),
         },
       }),
     ]);
@@ -242,7 +302,10 @@ export class AuthService {
     return { message: 'Email address verified successfully.' };
   }
 
-  async requestPhoneVerification(userId: string, dto: VerifyPhoneRequestDto): Promise<{ message: string; providerConfigured: boolean }> {
+  async requestPhoneVerification(
+    userId: string,
+    dto: VerifyPhoneRequestDto,
+  ): Promise<{ message: string; providerConfigured: boolean }> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user || user.deletedAt) {
       throw new UnauthorizedException('User account not found.');
@@ -250,7 +313,9 @@ export class AuthService {
 
     const targetPhone = dto.phone?.trim() || user.phone;
     if (!targetPhone) {
-      throw new BadRequestException('No phone number is associated with this account.');
+      throw new BadRequestException(
+        'No phone number is associated with this account.',
+      );
     }
 
     await this.issuePhoneVerificationCode(user.id, targetPhone);
@@ -260,7 +325,10 @@ export class AuthService {
     };
   }
 
-  async confirmPhoneVerification(userId: string, dto: VerifyPhoneConfirmDto): Promise<{ message: string }> {
+  async confirmPhoneVerification(
+    userId: string,
+    dto: VerifyPhoneConfirmDto,
+  ): Promise<{ message: string }> {
     const tokenHash = this.hashToken(dto.code.trim());
     const record = await this.prisma.authToken.findUnique({
       where: { tokenHash },
@@ -274,7 +342,9 @@ export class AuthService {
       record.usedAt ||
       record.expiresAt <= new Date()
     ) {
-      throw new BadRequestException('Invalid or expired phone verification code.');
+      throw new BadRequestException(
+        'Invalid or expired phone verification code.',
+      );
     }
 
     await this.prisma.$transaction([
@@ -286,7 +356,9 @@ export class AuthService {
         where: { id: record.userId },
         data: {
           phoneVerifiedAt: new Date(),
-          ...(record.destination && !record.user.phone ? { phone: record.destination } : {}),
+          ...(record.destination && !record.user.phone
+            ? { phone: record.destination }
+            : {}),
         },
       }),
     ]);
@@ -303,10 +375,16 @@ export class AuthService {
       where: isEmail ? { email: normalized } : { phone: normalized },
     });
 
-    if (user && !user.deletedAt && user.accountStatus === AccountStatus.ACTIVE) {
+    if (
+      user &&
+      !user.deletedAt &&
+      user.accountStatus === AccountStatus.ACTIVE
+    ) {
       const rawToken = randomBytes(32).toString('hex');
       const tokenHash = this.hashToken(rawToken);
-      const expiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MINUTES * 60 * 1000);
+      const expiresAt = new Date(
+        Date.now() + PASSWORD_RESET_TTL_MINUTES * 60 * 1000,
+      );
 
       await this.prisma.authToken.create({
         data: {
@@ -319,12 +397,22 @@ export class AuthService {
       });
 
       if (isEmail && user.email) {
-        const frontendOrigin = this.config.get<string>('CORS_ORIGIN', 'http://localhost:5173').split(',')[0].trim();
+        const frontendOrigin = this.config
+          .get<string>('CORS_ORIGIN', 'http://localhost:5173')
+          .split(',')[0]
+          .trim();
         const resetUrl = `${frontendOrigin}/reset-password?token=${rawToken}`;
+        const template = buildPasswordResetEmailTemplate({
+          recipientName: user.firstName,
+          resetUrl,
+          expiresMinutes: PASSWORD_RESET_TTL_MINUTES,
+        });
         await this.notifications.sendEmail({
           to: user.email,
-          subject: 'TRENDY Password Reset',
-          text: `Reset your password using this link (valid for 30 minutes): ${resetUrl}`,
+          toName: user.firstName ?? undefined,
+          subject: template.subject,
+          html: template.htmlContent,
+          text: template.textContent,
         });
       } else if (user.phone) {
         await this.notifications.sendSms({
@@ -336,7 +424,8 @@ export class AuthService {
 
     // Never reveal whether an account exists.
     return {
-      message: 'If an account matches that contact, password reset instructions have been sent.',
+      message:
+        'If an account matches that contact, password reset instructions have been sent.',
     };
   }
 
@@ -373,13 +462,21 @@ export class AuthService {
       }),
     ]);
 
-    return { message: 'Your password has been reset. Please sign in with your new password.' };
+    return {
+      message:
+        'Your password has been reset. Please sign in with your new password.',
+    };
   }
 
-  private async issueEmailVerificationToken(userId: string, email: string): Promise<void> {
+  private async issueEmailVerificationToken(
+    userId: string,
+    email: string,
+  ): Promise<void> {
     const rawToken = randomBytes(32).toString('hex');
     const tokenHash = this.hashToken(rawToken);
-    const expiresAt = new Date(Date.now() + EMAIL_VERIFY_TTL_MINUTES * 60 * 1000);
+    const expiresAt = new Date(
+      Date.now() + EMAIL_VERIFY_TTL_MINUTES * 60 * 1000,
+    );
 
     await this.prisma.authToken.create({
       data: {
@@ -391,19 +488,32 @@ export class AuthService {
       },
     });
 
-    const frontendOrigin = this.config.get<string>('CORS_ORIGIN', 'http://localhost:5173').split(',')[0].trim();
+    const frontendOrigin = this.config
+      .get<string>('CORS_ORIGIN', 'http://localhost:5173')
+      .split(',')[0]
+      .trim();
     const verifyUrl = `${frontendOrigin}/verify-email?token=${rawToken}`;
+    const template = buildVerificationEmailTemplate({
+      verifyUrl,
+      expiresHours: EMAIL_VERIFY_TTL_MINUTES / 60,
+    });
     await this.notifications.sendEmail({
       to: email,
-      subject: 'Verify your TRENDY email address',
-      text: `Confirm your email address using this link: ${verifyUrl}`,
+      subject: template.subject,
+      html: template.htmlContent,
+      text: template.textContent,
     });
   }
 
-  private async issuePhoneVerificationCode(userId: string, phone: string): Promise<void> {
+  private async issuePhoneVerificationCode(
+    userId: string,
+    phone: string,
+  ): Promise<void> {
     const code = String(randomInt(100000, 999999));
     const tokenHash = this.hashToken(code);
-    const expiresAt = new Date(Date.now() + PHONE_VERIFY_TTL_MINUTES * 60 * 1000);
+    const expiresAt = new Date(
+      Date.now() + PHONE_VERIFY_TTL_MINUTES * 60 * 1000,
+    );
 
     await this.prisma.authToken.create({
       data: {
@@ -421,10 +531,15 @@ export class AuthService {
     });
   }
 
-  private async createSessionTokens(user: User, ctx: SessionClientContext): Promise<AuthSessionResult> {
+  private async createSessionTokens(
+    user: User,
+    ctx: SessionClientContext,
+  ): Promise<AuthSessionResult> {
     const rawRefreshToken = randomBytes(48).toString('hex');
     const refreshTokenHash = this.hashToken(rawRefreshToken);
-    const ttlDays = Number(this.config.get<string>('REFRESH_TOKEN_TTL_DAYS', '30'));
+    const ttlDays = Number(
+      this.config.get<string>('REFRESH_TOKEN_TTL_DAYS', '30'),
+    );
     const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000);
 
     const session = await this.prisma.session.create({
@@ -461,7 +576,9 @@ export class AuthService {
     };
   }
 
-  private sanitizeUser(user: User): SanitizedUser {
+  private sanitizeUser(
+    user: User & { avatarMedia?: { url: string } | null },
+  ): SanitizedUser {
     return {
       id: user.id,
       email: user.email,
@@ -473,6 +590,7 @@ export class AuthService {
       emailVerifiedAt: user.emailVerifiedAt,
       phoneVerifiedAt: user.phoneVerifiedAt,
       ageVerificationStatus: user.ageVerificationStatus,
+      avatarUrl: user.avatarMedia?.url ?? null,
       createdAt: user.createdAt,
     };
   }

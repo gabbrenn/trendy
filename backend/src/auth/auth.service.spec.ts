@@ -4,12 +4,21 @@ jest.mock('@nestjs/jwt', () => ({
   })),
 }));
 
-import { ConflictException, ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type { JwtService } from '@nestjs/jwt';
-import { AccountStatus, AgeVerificationStatus, AuthTokenPurpose, UserRole } from '@prisma/client';
+import {
+  AccountStatus,
+  AgeVerificationStatus,
+  AuthTokenPurpose,
+  UserRole,
+} from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import type { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
@@ -104,7 +113,9 @@ describe('AuthService', () => {
 
     service = new AuthService(
       prisma as unknown as PrismaService,
-      { signAsync: jest.fn().mockResolvedValue('signed-access-token') } as unknown as JwtService,
+      {
+        signAsync: jest.fn().mockResolvedValue('signed-access-token'),
+      } as unknown as JwtService,
       config,
       notifications as unknown as AuthNotificationService,
     );
@@ -115,7 +126,11 @@ describe('AuthService', () => {
     prisma.user.create.mockResolvedValue(baseUser);
 
     const result = await service.register(
-      { email: 'Alice@Example.com', password: 'StrongPass123!', firstName: 'Alice' },
+      {
+        email: 'Alice@Example.com',
+        password: 'StrongPass123!',
+        firstName: 'Alice',
+      },
       { userAgent: 'jest', ipAddress: '127.0.0.1' },
     );
 
@@ -129,15 +144,24 @@ describe('AuthService', () => {
     );
     expect(result.accessToken).toBeTruthy();
     expect(result.refreshToken).toBeTruthy();
-    expect((result.user as unknown as Record<string, unknown>).passwordHash).toBeUndefined();
+    expect(
+      (result.user as unknown as Record<string, unknown>).passwordHash,
+    ).toBeUndefined();
     expect(notifications.sendEmail).toHaveBeenCalled();
   });
 
   it('rejects duplicate registration with ConflictException', async () => {
-    prisma.user.findFirst.mockResolvedValue({ id: 'user-1', email: 'alice@example.com', phone: null });
+    prisma.user.findFirst.mockResolvedValue({
+      id: 'user-1',
+      email: 'alice@example.com',
+      phone: null,
+    });
 
     await expect(
-      service.register({ email: 'alice@example.com', password: 'StrongPass123!' }, {}),
+      service.register(
+        { email: 'alice@example.com', password: 'StrongPass123!' },
+        {},
+      ),
     ).rejects.toThrow(ConflictException);
   });
 
@@ -145,11 +169,17 @@ describe('AuthService', () => {
     prisma.user.findFirst.mockResolvedValue(baseUser);
     prisma.user.update.mockResolvedValue(baseUser);
 
-    const ok = await service.login({ identifier: 'alice@example.com', password: 'StrongPass123!' }, {});
+    const ok = await service.login(
+      { identifier: 'alice@example.com', password: 'StrongPass123!' },
+      {},
+    );
     expect(ok.user.id).toBe('user-1');
 
     await expect(
-      service.login({ identifier: 'alice@example.com', password: 'WrongPassword!' }, {}),
+      service.login(
+        { identifier: 'alice@example.com', password: 'WrongPassword!' },
+        {},
+      ),
     ).rejects.toThrow(UnauthorizedException);
   });
 
@@ -162,7 +192,9 @@ describe('AuthService', () => {
       user: baseUser,
     });
 
-    await expect(service.refresh('replayed-token', {})).rejects.toThrow(UnauthorizedException);
+    await expect(service.refresh('replayed-token', {})).rejects.toThrow(
+      UnauthorizedException,
+    );
     expect(prisma.session.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId: 'user-1', revokedAt: null },
@@ -172,10 +204,14 @@ describe('AuthService', () => {
 
   it('returns generic message on forgotPassword regardless of user existence', async () => {
     prisma.user.findFirst.mockResolvedValue(null);
-    const missing = await service.forgotPassword({ identifier: 'nobody@example.com' });
+    const missing = await service.forgotPassword({
+      identifier: 'nobody@example.com',
+    });
 
     prisma.user.findFirst.mockResolvedValue(baseUser);
-    const existing = await service.forgotPassword({ identifier: 'alice@example.com' });
+    const existing = await service.forgotPassword({
+      identifier: 'alice@example.com',
+    });
 
     expect(missing.message).toBe(existing.message);
     expect(notifications.sendEmail).toHaveBeenCalledTimes(1);
@@ -214,7 +250,50 @@ describe('AuthService', () => {
         }),
       }) as unknown as ExecutionContext;
 
-    expect(() => guard.canActivate(makeCtx(UserRole.CUSTOMER))).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(makeCtx(UserRole.CUSTOMER))).toThrow(
+      ForbiddenException,
+    );
     expect(guard.canActivate(makeCtx(UserRole.PLATFORM_ADMIN))).toBe(true);
+  });
+
+  it('allows unverified login by default and blocks when REQUIRE_EMAIL_VERIFICATION is true', async () => {
+    prisma.user.findFirst.mockResolvedValue({
+      ...baseUser,
+      emailVerifiedAt: null,
+    });
+    prisma.user.update.mockResolvedValue({
+      ...baseUser,
+      emailVerifiedAt: null,
+    });
+
+    const allowed = await service.login(
+      { identifier: 'alice@example.com', password: 'StrongPass123!' },
+      {},
+    );
+    expect(allowed.accessToken).toBe('signed-access-token');
+
+    const strictConfig = new ConfigService({
+      JWT_ACCESS_SECRET: 'test-secret-for-unit-tests-only',
+      JWT_ACCESS_EXPIRES_IN: '15m',
+      REFRESH_TOKEN_TTL_DAYS: '30',
+      CORS_ORIGIN: 'http://localhost:5173',
+      REQUIRE_EMAIL_VERIFICATION: 'true',
+    });
+
+    const strictService = new AuthService(
+      prisma as unknown as PrismaService,
+      {
+        signAsync: jest.fn().mockResolvedValue('signed-access-token'),
+      } as unknown as JwtService,
+      strictConfig,
+      notifications as unknown as AuthNotificationService,
+    );
+
+    await expect(
+      strictService.login(
+        { identifier: 'alice@example.com', password: 'StrongPass123!' },
+        {},
+      ),
+    ).rejects.toThrow(ForbiddenException);
   });
 });

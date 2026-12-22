@@ -63,7 +63,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <Link
           to={`/products/${product.slug}`}
-          className="line-clamp-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--brand-magenta)] sm:text-sm"
+          className="font-heading line-clamp-1 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--brand-magenta)] sm:text-sm"
         >
           {product.name}
         </Link>
@@ -81,7 +81,7 @@ export function ProductCard({
           <span>({product.reviewCount})</span>
         </div>
 
-        <p className="mt-1.5 text-sm font-bold text-[var(--text-primary)] sm:mt-2 sm:text-base">
+        <p className="font-heading mt-1.5 text-sm font-bold text-[var(--text-primary)] sm:mt-2 sm:text-base">
           {formatRwf(product.priceRwf)}
         </p>
 

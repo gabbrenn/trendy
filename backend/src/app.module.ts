@@ -2,11 +2,17 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AccountModule } from './account/account.module';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
+import { CatalogueModule } from './catalogue/catalogue.module';
 import { AllExceptionsFilter } from './common/http/http-exception.filter';
 import { ResponseInterceptor } from './common/http/response.interceptor';
 import { HealthModule } from './health/health.module';
+import { MailModule } from './mail/mail.module';
+import { MediaModule } from './media/media.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { SellerModule } from './seller/seller.module';
 
 @Module({
   imports: [
@@ -21,8 +27,14 @@ import { PrismaModule } from './prisma/prisma.module';
       },
     ]),
     PrismaModule,
+    MailModule,
     HealthModule,
     AuthModule,
+    MediaModule,
+    AccountModule,
+    AdminModule,
+    SellerModule,
+    CatalogueModule,
   ],
   providers: [
     {

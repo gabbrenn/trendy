@@ -106,6 +106,24 @@ export function Navbar({ cartCount }: NavbarProps) {
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
+          {isAuthenticated && user?.role === 'PLATFORM_ADMIN' && (
+            <Link
+              to="/admin"
+              className="hidden items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--brand-magenta)] transition-colors hover:border-[var(--brand-magenta)] sm:inline-flex"
+            >
+              Admin
+            </Link>
+          )}
+
+          {isAuthenticated && user?.role === 'INDEPENDENT_SELLER' && (
+            <Link
+              to="/seller"
+              className="hidden items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--brand-magenta)] transition-colors hover:border-[var(--brand-magenta)] sm:inline-flex"
+            >
+              Seller Portal
+            </Link>
+          )}
+
           <Link
             to={isAuthenticated ? '/account' : '/login'}
             aria-label={isAuthenticated ? 'Account overview' : 'Sign in'}

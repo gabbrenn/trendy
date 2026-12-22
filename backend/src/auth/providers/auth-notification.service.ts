@@ -1,9 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EmailService } from '../../mail/mail.service';
 
 export interface EmailDispatchPayload {
   to: string;
+  toName?: string;
   subject: string;
+  html?: string;
   text: string;
 }
 
@@ -12,54 +15,52 @@ export interface SmsDispatchPayload {
   message: string;
 }
 
-/**
- * Provider integration boundary for transactional auth emails and SMS OTPs.
- * In development without external SMTP/SMS credentials, dispatches are logged
- * safely without exposing secrets. Production deployments should wire an
- * SMTP/API adapter here.
- */
 @Injectable()
 export class AuthNotificationService {
   private readonly logger = new Logger(AuthNotificationService.name);
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly emailService: EmailService,
+  ) {}
 
   isEmailProviderConfigured(): boolean {
-    return Boolean(this.config.get<string>('SMTP_HOST')?.trim());
+    return this.emailService.isConfigured();
   }
 
   isSmsProviderConfigured(): boolean {
     return Boolean(
       this.config.get<string>('SMS_PROVIDER')?.trim() &&
-        this.config.get<string>('SMS_API_KEY')?.trim(),
+      this.config.get<string>('SMS_API_KEY')?.trim(),
     );
   }
 
   async sendEmail(payload: EmailDispatchPayload): Promise<void> {
-    if (!this.isEmailProviderConfigured()) {
-      if (this.config.get<string>('NODE_ENV') === 'production') {
-        this.logger.error(`Email provider not configured; failed to send "${payload.subject}".`);
-        return;
-      }
-      this.logger.log(`[DEV EMAIL] To: ${payload.to} | Subject: ${payload.subject} | ${payload.text}`);
-      return;
-    }
-
-    // External SMTP / email API adapter hook
-    this.logger.log(`Dispatched email "${payload.subject}" to ${payload.to}`);
+    const htmlContent = payload.html ?? `<p>${payload.text}</p>`;
+    await this.emailService.sendTransactionalEmail({
+      to: {
+        email: payload.to,
+        ...(payload.toName ? { name: payload.toName } : {}),
+      },
+      subject: payload.subject,
+      htmlContent,
+      textContent: payload.text,
+    });
   }
 
-  async sendSms(payload: SmsDispatchPayload): Promise<void> {
+  sendSms(payload: SmsDispatchPayload): Promise<void> {
     if (!this.isSmsProviderConfigured()) {
       if (this.config.get<string>('NODE_ENV') === 'production') {
-        this.logger.error('SMS provider not configured; failed to dispatch SMS OTP.');
-        return;
+        this.logger.error(
+          'SMS provider not configured; failed to dispatch SMS OTP.',
+        );
+        return Promise.resolve();
       }
       this.logger.log(`[DEV SMS] To: ${payload.to} | ${payload.message}`);
-      return;
+      return Promise.resolve();
     }
 
-    // External SMS gateway adapter hook
     this.logger.log(`Dispatched SMS OTP to ${payload.to}`);
+    return Promise.resolve();
   }
 }

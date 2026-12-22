@@ -1,7 +1,19 @@
-import { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { StorefrontLayout } from '../layouts/StorefrontLayout';
-import { AccountOverviewPage } from '../../features/auth/pages/AccountOverviewPage';
+import { AccountLayout } from '../../features/account/components/AccountLayout';
+import { AccountAddressesPage } from '../../features/account/pages/AccountAddressesPage';
+import { AccountDashboardPage } from '../../features/account/pages/AccountDashboardPage';
+import { AccountProfilePage } from '../../features/account/pages/AccountProfilePage';
+import { AccountSecurityPage } from '../../features/account/pages/AccountSecurityPage';
+import { AccountWishlistPage } from '../../features/account/pages/AccountWishlistPage';
+import { AdminLayout } from '../../features/admin/components/AdminLayout';
+import { AdminCategoriesPage } from '../../features/admin/pages/AdminCategoriesPage';
+import { AdminCustomersPage } from '../../features/admin/pages/AdminCustomersPage';
+import { AdminDashboardPage } from '../../features/admin/pages/AdminDashboardPage';
+import { AdminProductsPage } from '../../features/admin/pages/AdminProductsPage';
+import { AdminSellerApplicationsPage } from '../../features/admin/pages/AdminSellerApplicationsPage';
+import { AdminSellersPage } from '../../features/admin/pages/AdminSellersPage';
 import { ForgotPasswordPage } from '../../features/auth/pages/ForgotPasswordPage';
 import { LoginPage } from '../../features/auth/pages/LoginPage';
 import { RegisterPage } from '../../features/auth/pages/RegisterPage';
@@ -9,29 +21,144 @@ import { ResetPasswordPage } from '../../features/auth/pages/ResetPasswordPage';
 import { VerifyEmailPage } from '../../features/auth/pages/VerifyEmailPage';
 import { VerifyPhonePage } from '../../features/auth/pages/VerifyPhonePage';
 import { ConnectDashboardPage } from '../../features/connect/pages/ConnectDashboardPage';
+import { SellerLayout } from '../../features/seller/components/SellerLayout';
+import { SellerDashboardPage } from '../../features/seller/pages/SellerDashboardPage';
+import { SellerOnboardingPage } from '../../features/seller/pages/SellerOnboardingPage';
+import { SellerProductsPage } from '../../features/seller/pages/SellerProductsPage';
+import { SellerProfilePage } from '../../features/seller/pages/SellerProfilePage';
+import { STORE_PRODUCTS } from '../../features/storefront/data/mockStorefront';
 import { HomePage } from '../../features/storefront/pages/HomePage';
+import { ProductDetailPage } from '../../features/storefront/pages/ProductDetailPage';
+import { ShopPage } from '../../features/storefront/pages/ShopPage';
 import { StorefrontNoticePage } from '../../features/storefront/pages/StorefrontNoticePage';
+import { useAuth } from '../../hooks/useAuth';
+import { accountApi } from '../../services/accountApi';
+import type { PublicProduct } from '../../types/catalogue';
 import type { StoreProduct } from '../../types/storefront';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRouter() {
+  const { isAuthenticated, accessToken } = useAuth();
   const [cartCount, setCartCount] = useState(0);
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
 
-  const handleToggleWishlist = (productId: string) => {
-    setWishlistIds((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId],
-    );
-  };
+  useEffect(() => {
+    if (!isAuthenticated || !accessToken) {
+      setWishlistIds([]);
+      return;
+    }
+    let active = true;
+    accountApi
+      .getWishlist(accessToken)
+      .then((res) => {
+        if (active) {
+          setWishlistIds(res.items.map((item) => item.productId));
+        }
+      })
+      .catch(() => {
+        // Ignore silent wishlist sync failure on initial load
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, accessToken]);
 
-  const handleAddToCart = (_product: StoreProduct) => {
+  const handleToggleWishlist = useCallback(
+    async (productId: string, liveProduct?: PublicProduct) => {
+      const exists = wishlistIds.includes(productId);
+      setWishlistIds((prev) =>
+        exists ? prev.filter((id) => id !== productId) : [...prev, productId],
+      );
+
+      if (!isAuthenticated || !accessToken) {
+        return;
+      }
+
+      try {
+        if (exists) {
+          await accountApi.removeFromWishlist(accessToken, productId);
+        } else {
+          const mockProduct = STORE_PRODUCTS.find((p) => p.id === productId);
+          await accountApi.addToWishlist(accessToken, {
+            productId,
+            productSlug: liveProduct?.slug ?? mockProduct?.slug,
+            productName: liveProduct?.name ?? mockProduct?.name ?? 'Saved Product',
+            productImageUrl: liveProduct?.primaryImageUrl ?? mockProduct?.imageUrl,
+            categoryName: liveProduct?.category.name ?? mockProduct?.categoryName,
+            priceRwf: liveProduct?.basePriceRwf ?? mockProduct?.priceRwf,
+          });
+        }
+      } catch {
+        setWishlistIds((prev) =>
+          exists ? [...prev, productId] : prev.filter((id) => id !== productId),
+        );
+      }
+    },
+    [wishlistIds, isAuthenticated, accessToken],
+  );
+
+  const handleAddToCart = (_product: StoreProduct | PublicProduct) => {
     setCartCount((prev) => prev + 1);
   };
 
   return (
     <BrowserRouter>
-      <StorefrontLayout cartCount={cartCount}>
-        <Routes>
+      <Routes>
+        {/* Dedicated Platform Admin Application Shell (no storefront header/footer) */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['PLATFORM_ADMIN']}>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="products" element={<AdminProductsPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="customers" element={<AdminCustomersPage />} />
+          <Route path="sellers" element={<AdminSellersPage />} />
+          <Route path="seller-applications" element={<AdminSellerApplicationsPage />} />
+        </Route>
+
+        {/* Dedicated Independent Seller Application Shell */}
+        <Route
+          path="/seller"
+          element={
+            <ProtectedRoute allowedRoles={['INDEPENDENT_SELLER']}>
+              <SellerLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<SellerDashboardPage />} />
+          <Route path="products" element={<SellerProductsPage />} />
+          <Route path="profile" element={<SellerProfilePage />} />
+        </Route>
+
+        {/* Dedicated Customer Account Shell */}
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <AccountLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<AccountDashboardPage />} />
+          <Route path="profile" element={<AccountProfilePage />} />
+          <Route path="addresses" element={<AccountAddressesPage />} />
+          <Route path="wishlist" element={<AccountWishlistPage />} />
+          <Route path="security" element={<AccountSecurityPage />} />
+        </Route>
+
+        {/* Public Storefront */}
+        <Route
+          element={
+            <StorefrontLayout cartCount={cartCount}>
+              <Outlet />
+            </StorefrontLayout>
+          }
+        >
           <Route
             path="/"
             element={
@@ -57,28 +184,30 @@ export function AppRouter() {
             }
           />
           <Route
-            path="/account"
+            path="/sell"
             element={
               <ProtectedRoute>
-                <AccountOverviewPage />
+                <SellerOnboardingPage />
               </ProtectedRoute>
             }
           />
           <Route
             path="/shop"
             element={
-              <StorefrontNoticePage
-                title="Product Catalogue"
-                description="The full searchable product catalogue and category filters will be connected to the NestJS backend in the Catalogue & Shopping phase."
+              <ShopPage
+                wishlistIds={wishlistIds}
+                onToggleWishlist={handleToggleWishlist}
+                onAddToCart={handleAddToCart}
               />
             }
           />
           <Route
             path="/products/:slug"
             element={
-              <StorefrontNoticePage
-                title="Product Details"
-                description="Detailed product view, variant selection, and verified reviews will be connected in the Catalogue phase."
+              <ProductDetailPage
+                wishlistIds={wishlistIds}
+                onToggleWishlist={handleToggleWishlist}
+                onAddToCart={handleAddToCart}
               />
             }
           />
@@ -155,8 +284,8 @@ export function AppRouter() {
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </StorefrontLayout>
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

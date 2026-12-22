@@ -20,6 +20,7 @@ export interface AuthUser {
   emailVerifiedAt: string | null;
   phoneVerifiedAt: string | null;
   ageVerificationStatus: AgeVerificationStatus;
+  avatarUrl?: string | null;
   createdAt: string;
 }
 

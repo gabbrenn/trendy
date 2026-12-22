@@ -4,12 +4,14 @@ interface TrendyLogoProps {
   showWordmark?: boolean;
   showTagline?: boolean;
   size?: 'sm' | 'md' | 'lg';
+  inverted?: boolean;
 }
 
 export function TrendyLogo({
   showWordmark = true,
   showTagline = false,
   size = 'md',
+  inverted = false,
 }: TrendyLogoProps) {
   const gradId = useId();
   const iconDim = size === 'sm' ? 28 : size === 'lg' ? 42 : 34;
@@ -45,14 +47,18 @@ export function TrendyLogo({
       {showWordmark && (
         <span className="flex flex-col leading-none">
           <span
-            className={`font-semibold tracking-[0.18em] text-[var(--text-primary)] ${
-              size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-lg'
-            }`}
+            className={`font-semibold tracking-[0.18em] ${
+              inverted ? 'text-white' : 'text-[var(--text-primary)]'
+            } ${size === 'sm' ? 'text-base' : size === 'lg' ? 'text-2xl' : 'text-lg'}`}
           >
             TRENDY
           </span>
           {showTagline && (
-            <span className="mt-1 text-[11px] tracking-wide text-[var(--text-secondary)]">
+            <span
+              className={`mt-1 text-[11px] tracking-wide ${
+                inverted ? 'text-white/70' : 'text-[var(--text-secondary)]'
+              }`}
+            >
               Feel Good. Have Fun.{' '}
               <span className="font-medium text-[var(--brand-magenta)]">Your Secret.</span>
             </span>

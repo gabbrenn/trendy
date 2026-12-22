@@ -1,6 +1,13 @@
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3000/api';
 
+export function resolveApiAssetUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (/^https?:\/\//i.test(path)) return path;
+  const origin = API_BASE_URL.replace(/\/api\/?$/, '').replace(/\/$/, '');
+  return `${origin}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly statusCode: number;
@@ -35,14 +42,16 @@ interface RequestOptions extends RequestInit {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { accessToken, headers, ...rest } = options;
+  const { accessToken, headers, body: requestBody, ...rest } = options;
   const url = `${API_BASE_URL.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+  const isFormData = typeof FormData !== 'undefined' && requestBody instanceof FormData;
 
   const response = await fetch(url, {
     ...rest,
+    body: requestBody,
     credentials: 'include',
     headers: {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...headers,
     },
@@ -96,7 +105,20 @@ export const apiClient = {
     request<T>(path, {
       ...options,
       method: 'POST',
+      body:
+        body instanceof FormData
+          ? body
+          : body !== undefined
+            ? JSON.stringify(body)
+            : undefined,
+    }),
+  patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
+    request<T>(path, {
+      ...options,
+      method: 'PATCH',
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }),
+  delete: <T>(path: string, options?: RequestOptions) =>
+    request<T>(path, { ...options, method: 'DELETE' }),
   checkHealth: () => request<{ status: string }>('/health', { method: 'GET' }),
 };

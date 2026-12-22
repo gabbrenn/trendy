@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import type { UserRole } from '../../types/auth';
+import { getDefaultRouteForRole } from '../../utils/authRedirect';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -25,7 +26,8 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/" replace />;
+    const fallback = user.role === 'CUSTOMER' ? '/' : getDefaultRouteForRole(user.role);
+    return <Navigate to={fallback} replace />;
   }
 
   return <>{children}</>;

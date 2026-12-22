@@ -1,4 +1,8 @@
-import type { AccountStatus, AgeVerificationStatus, UserRole } from '@prisma/client';
+import type {
+  AccountStatus,
+  AgeVerificationStatus,
+  UserRole,
+} from '@prisma/client';
 
 export interface JwtPayload {
   sub: string;
@@ -17,6 +21,7 @@ export interface SanitizedUser {
   emailVerifiedAt: Date | null;
   phoneVerifiedAt: Date | null;
   ageVerificationStatus: AgeVerificationStatus;
+  avatarUrl: string | null;
   createdAt: Date;
 }
 
