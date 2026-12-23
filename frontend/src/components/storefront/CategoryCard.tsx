@@ -1,20 +1,22 @@
-import { ArrowRight, Droplet, Eye, Heart, Sparkles } from 'lucide-react';
+import { ArrowRight, Droplet, Eye, Heart, Sparkles, Tag, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { StoreCategory } from '../../types/storefront';
+import { resolveApiAssetUrl } from '../../services/api';
+import type { PublicCategory } from '../../types/catalogue';
 
 interface CategoryCardProps {
-  category: StoreCategory;
+  category: PublicCategory;
 }
 
-const ICONS = {
-  heart: Heart,
-  sparkles: Sparkles,
-  droplet: Droplet,
-  eye: Eye,
+const SLUG_ICONS: Record<string, LucideIcon> = {
+  'intimate-wellness': Heart,
+  lingerie: Sparkles,
+  'personal-care': Droplet,
+  accessories: Eye,
 };
 
 export function CategoryCard({ category }: CategoryCardProps) {
-  const Icon = ICONS[category.iconKey];
+  const Icon = SLUG_ICONS[category.slug] ?? Tag;
+  const imageUrl = resolveApiAssetUrl(category.imageUrl);
 
   return (
     <Link
@@ -23,12 +25,18 @@ export function CategoryCard({ category }: CategoryCardProps) {
       style={{ boxShadow: 'var(--shadow-card)' }}
     >
       <div className="aspect-[16/10] overflow-hidden bg-[var(--bg-surface-elevated)]">
-        <img
-          src={category.imageUrl}
-          alt={category.name}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-          loading="lazy"
-        />
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={category.name}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            loading="lazy"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#2B0C1B]/25 to-[var(--bg-surface-elevated)] text-[var(--brand-magenta)]">
+            <Icon className="h-8 w-8 opacity-55" />
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-2 p-2.5 sm:gap-3 sm:p-4">

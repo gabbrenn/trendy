@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Package,
   Search,
   Settings,
@@ -82,6 +83,7 @@ export function AdminLayout() {
     { label: 'Products', to: '/admin/products', icon: ShoppingBag, end: false },
     { label: 'Categories', to: '/admin/categories', icon: FolderTree, end: false },
     { label: 'Customers', to: '/admin/customers', icon: Users, end: false },
+    { label: 'Messages', to: '/admin/messages', icon: MessageSquare, end: false },
     {
       label: 'Seller Applications',
       to: '/admin/seller-applications',

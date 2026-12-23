@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Package,
   Search,
   Settings,
@@ -16,10 +17,12 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { TrendyLogo } from '../../../components/common/TrendyLogo';
 import { useAuth } from '../../../hooks/useAuth';
+import { useMessagingSocket } from '../../../hooks/useMessagingSocket';
+import { messagingApi } from '../../../services/messagingApi';
 import { sellerApi } from '../../../services/sellerApi';
 
 export function SellerLayout() {
@@ -29,6 +32,25 @@ export function SellerLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [storeName, setStoreName] = useState<string | null>(null);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  const refreshUnread = useCallback(() => {
+    if (!accessToken) return;
+    messagingApi
+      .getSellerUnreadCount(accessToken)
+      .then((res) => setUnreadMessages(res.unreadCount))
+      .catch(() => undefined);
+  }, [accessToken]);
+
+  useEffect(() => {
+    refreshUnread();
+  }, [refreshUnread]);
+
+  useMessagingSocket({
+    accessToken,
+    onInboxUpdate: () => refreshUnread(),
+    onConversationRead: () => refreshUnread(),
+  });
 
   useEffect(() => {
     if (!accessToken) return;
@@ -70,6 +92,13 @@ export function SellerLayout() {
   const primaryNav = [
     { label: 'Seller Dashboard', to: '/seller', icon: LayoutDashboard, end: true },
     { label: 'Products', to: '/seller/products', icon: ShoppingBag, end: false },
+    {
+      label: 'Messages',
+      to: '/seller/messages',
+      icon: MessageSquare,
+      end: false,
+      badgeCount: unreadMessages > 0 ? unreadMessages : undefined,
+    },
     { label: 'Store Profile', to: '/seller/profile', icon: Store, end: false },
   ];
 
@@ -112,15 +141,22 @@ export function SellerLayout() {
                 end={item.end}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-medium transition-colors ${
+                  `flex items-center justify-between gap-3 rounded-md px-3 py-2.5 text-xs font-medium transition-colors ${
                     isActive
                       ? 'bg-[#b52e65] text-white'
                       : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`
                 }
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                {item.label}
+                <span className="flex items-center gap-3">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                </span>
+                {item.badgeCount !== undefined && (
+                  <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#b52e65] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {item.badgeCount}
+                  </span>
+                )}
               </NavLink>
             );
           })}

@@ -10,7 +10,9 @@ import { AllExceptionsFilter } from './common/http/http-exception.filter';
 import { ResponseInterceptor } from './common/http/response.interceptor';
 import { HealthModule } from './health/health.module';
 import { MailModule } from './mail/mail.module';
+import { MarketplaceMessagingModule } from './marketplace-messaging/marketplace-messaging.module';
 import { MediaModule } from './media/media.module';
+import { MessagingModule } from './messaging/messaging.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SellerModule } from './seller/seller.module';
 
@@ -35,6 +37,8 @@ import { SellerModule } from './seller/seller.module';
     AdminModule,
     SellerModule,
     CatalogueModule,
+    MessagingModule,
+    MarketplaceMessagingModule,
   ],
   providers: [
     {

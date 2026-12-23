@@ -14,6 +14,7 @@ export interface PublicCategoryChild {
   name: string;
   slug: string;
   description: string | null;
+  imageUrl: string | null;
 }
 
 export interface PublicCategory {
@@ -21,6 +22,7 @@ export interface PublicCategory {
   name: string;
   slug: string;
   description: string | null;
+  imageUrl: string | null;
   children: PublicCategoryChild[];
 }
 
@@ -29,6 +31,7 @@ export interface AdminCategory {
   name: string;
   slug: string;
   description: string | null;
+  imageUrl: string | null;
   parentId: string | null;
   sortOrder: number;
   isActive: boolean;

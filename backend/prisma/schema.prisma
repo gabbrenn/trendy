@@ -65,6 +65,17 @@ enum ProductStatus {
   ARCHIVED
 }
 
+enum ConversationContext {
+  MARKETPLACE
+  CONNECT
+}
+
+enum MessageReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+}
+
 model User {
   id                    String                @id @default(uuid()) @db.Uuid
   email                 String?               @unique @db.VarChar(255)
@@ -96,6 +107,11 @@ model User {
   sellerApps      SellerApplication[] @relation("SellerApplicant")
   reviewedApps    SellerApplication[] @relation("SellerApplicationReviewer")
   reviewedProducts Product[]          @relation("ProductReviewer")
+  conversationParticipants ConversationParticipant[]
+  blocksInitiated  ConversationBlock[] @relation("ConversationBlocker")
+  blocksReceived   ConversationBlock[] @relation("ConversationBlockedUser")
+  messageReports   MessageReport[]    @relation("MessageReporter")
+  reviewedReports  MessageReport[]    @relation("MessageReportReviewer")
 
   @@map("users")
 }
@@ -148,8 +164,9 @@ model Media {
   sellerLogos   Seller[]         @relation("SellerLogo")
   sellerBanners Seller[]         @relation("SellerBanner")
   categoryIcons Category[]       @relation("CategoryImage")
-  productImages ProductImage[]
-  variantImages ProductVariant[] @relation("VariantImage")
+  productImages     ProductImage[]
+  variantImages     ProductVariant[]    @relation("VariantImage")
+  messageAttachments MessageAttachment[]
 
   @@index([uploadedById])
   @@map("media")
@@ -250,6 +267,7 @@ model Seller {
   applications SellerApplication[]
   products     Product[]
   variants     ProductVariant[]
+  marketplaceConversations MarketplaceConversationContext[]
 
   @@map("sellers")
 }
@@ -337,6 +355,7 @@ model Product {
   reviewedBy User?            @relation("ProductReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   variants   ProductVariant[]
   images     ProductImage[]
+  marketplaceConversations MarketplaceConversationContext[]
 
   @@unique([sellerId, slug])
   @@index([slug])
@@ -386,4 +405,161 @@ model ProductImage {
 
   @@index([productId])
   @@map("product_images")
+}
+
+model Conversation {
+  id                 String              @id @default(uuid()) @db.Uuid
+  context            ConversationContext
+  contextKey         String?             @unique @map("context_key") @db.VarChar(255)
+  lastMessageAt      DateTime?           @map("last_message_at")
+  lastMessagePreview String?             @map("last_message_preview") @db.VarChar(200)
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+
+  participants       ConversationParticipant[]
+  messages           Message[]
+  marketplaceContext MarketplaceConversationContext?
+  blocks             ConversationBlock[]
+  reports            MessageReport[]
+
+  @@index([context, lastMessageAt])
+  @@map("conversations")
+}
+
+model MarketplaceConversationContext {
+  id                String   @id @default(uuid()) @db.Uuid
+  conversationId    String   @unique @map("conversation_id") @db.Uuid
+  sellerId          String   @map("seller_id") @db.Uuid
+  productId         String?  @map("product_id") @db.Uuid
+  isPlatformInquiry Boolean  @default(false) @map("is_platform_inquiry")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  seller       Seller       @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  product      Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([sellerId, isPlatformInquiry])
+  @@index([productId])
+  @@map("marketplace_conversation_contexts")
+}
+
+model ConversationParticipant {
+  id                    String    @id @default(uuid()) @db.Uuid
+  conversationId        String    @map("conversation_id") @db.Uuid
+  userId                String?   @map("user_id") @db.Uuid
+  participantRole       String?   @map("participant_role") @db.VarChar(32)
+  guestName             String?   @map("guest_name") @db.VarChar(120)
+  guestEmail            String?   @map("guest_email") @db.VarChar(255)
+  guestTokenHash        String?   @unique @map("guest_token_hash") @db.VarChar(128)
+  guestTokenExpiresAt   DateTime? @map("guest_token_expires_at")
+  recoveryTokenHash     String?   @map("recovery_token_hash") @db.VarChar(128)
+  recoveryExpiresAt     DateTime? @map("recovery_expires_at")
+  archivedAt            DateTime? @map("archived_at")
+  lastReadAt            DateTime? @map("last_read_at")
+  lastNotifiedAt        DateTime? @map("last_notified_at")
+  joinedAt              DateTime  @default(now()) @map("joined_at")
+
+  conversation   Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sentMessages   Message[]           @relation("MessageSender")
+  messageReads   MessageRead[]
+  blocksReceived ConversationBlock[] @relation("ConversationBlockedParticipant")
+  reportsFiled   MessageReport[]     @relation("ParticipantReporter")
+
+  @@unique([conversationId, userId])
+  @@index([userId, archivedAt])
+  @@index([guestEmail])
+  @@index([recoveryTokenHash])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id                  String    @id @default(uuid()) @db.Uuid
+  conversationId      String    @map("conversation_id") @db.Uuid
+  senderParticipantId String    @map("sender_participant_id") @db.Uuid
+  body                String    @db.Text
+  createdAt           DateTime  @default(now()) @map("created_at")
+  editedAt            DateTime? @map("edited_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  conversation      Conversation            @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderParticipant ConversationParticipant @relation("MessageSender", fields: [senderParticipantId], references: [id], onDelete: Restrict)
+  attachments       MessageAttachment[]
+  reads             MessageRead[]
+  reports           MessageReport[]
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model MessageAttachment {
+  id        String   @id @default(uuid()) @db.Uuid
+  messageId String   @map("message_id") @db.Uuid
+  mediaId   String   @map("media_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@map("message_attachments")
+}
+
+model MessageRead {
+  id            String   @id @default(uuid()) @db.Uuid
+  messageId     String   @map("message_id") @db.Uuid
+  participantId String   @map("participant_id") @db.Uuid
+  readAt        DateTime @default(now()) @map("read_at")
+
+  message     Message                 @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  participant ConversationParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, participantId])
+  @@index([participantId])
+  @@map("message_reads")
+}
+
+model ConversationBlock {
+  id                   String   @id @default(uuid()) @db.Uuid
+  conversationId       String   @map("conversation_id") @db.Uuid
+  blockerUserId        String   @map("blocker_user_id") @db.Uuid
+  blockedUserId        String?  @map("blocked_user_id") @db.Uuid
+  blockedParticipantId String?  @map("blocked_participant_id") @db.Uuid
+  reason               String?  @db.VarChar(500)
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  conversation       Conversation             @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  blockerUser        User                     @relation("ConversationBlocker", fields: [blockerUserId], references: [id], onDelete: Cascade)
+  blockedUser        User?                    @relation("ConversationBlockedUser", fields: [blockedUserId], references: [id], onDelete: SetNull)
+  blockedParticipant ConversationParticipant? @relation("ConversationBlockedParticipant", fields: [blockedParticipantId], references: [id], onDelete: SetNull)
+
+  @@unique([conversationId, blockerUserId])
+  @@index([blockerUserId])
+  @@map("conversation_blocks")
+}
+
+model MessageReport {
+  id                    String              @id @default(uuid()) @db.Uuid
+  conversationId        String              @map("conversation_id") @db.Uuid
+  messageId             String?             @map("message_id") @db.Uuid
+  reporterUserId        String?             @map("reporter_user_id") @db.Uuid
+  reporterParticipantId String?             @map("reporter_participant_id") @db.Uuid
+  reason                String              @db.VarChar(200)
+  details               String?             @db.VarChar(1000)
+  status                MessageReportStatus @default(OPEN)
+  reviewedById          String?             @map("reviewed_by") @db.Uuid
+  reviewedAt            DateTime?           @map("reviewed_at")
+  resolutionNote        String?             @map("resolution_note") @db.VarChar(1000)
+  createdAt             DateTime            @default(now()) @map("created_at")
+
+  conversation        Conversation             @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message             Message?                 @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  reporterUser        User?                    @relation("MessageReporter", fields: [reporterUserId], references: [id], onDelete: SetNull)
+  reporterParticipant ConversationParticipant? @relation("ParticipantReporter", fields: [reporterParticipantId], references: [id], onDelete: SetNull)
+  reviewedBy          User?                    @relation("MessageReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([conversationId])
+  @@map("message_reports")
 }

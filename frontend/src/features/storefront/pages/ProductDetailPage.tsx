@@ -2,15 +2,19 @@ import {
   ArrowLeft,
   CheckCircle2,
   Heart,
+  MessageSquare,
   Package,
   ShieldCheck,
   ShoppingCart,
   Store,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { resolveApiAssetUrl } from '../../../services/api';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { GuestInquiryModal } from '../../../components/messaging/GuestInquiryModal';
+import { useAuth } from '../../../hooks/useAuth';
+import { ApiError, resolveApiAssetUrl } from '../../../services/api';
 import { catalogueApi } from '../../../services/catalogueApi';
+import { messagingApi } from '../../../services/messagingApi';
 import type { PublicProduct, PublicProductVariant } from '../../../types/catalogue';
 import { formatRwf } from '../../../utils/format';
 
@@ -26,12 +30,17 @@ export function ProductDetailPage({
   onAddToCart,
 }: ProductDetailPageProps) {
   const { slug } = useParams<{ slug: string }>();
+  const { isAuthenticated, accessToken } = useAuth();
+  const navigate = useNavigate();
 
   const [product, setProduct] = useState<PublicProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<PublicProductVariant | null>(null);
+  const [startingChat, setStartingChat] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [guestModalOpen, setGuestModalOpen] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -104,6 +113,27 @@ export function ProductDetailPage({
     : product.isAvailable;
   const isWishlisted = wishlistIds.includes(product.id);
   const mainAssetUrl = resolveApiAssetUrl(selectedImageUrl);
+
+  const handleChatWithSeller = async () => {
+    if (!isAuthenticated || !accessToken) {
+      setGuestModalOpen(true);
+      return;
+    }
+    setStartingChat(true);
+    setChatError(null);
+    try {
+      const conv = await messagingApi.startMarketplaceConversation(accessToken, {
+        productId: product.id,
+      });
+      navigate(`/account/messages?conversation=${encodeURIComponent(conv.id)}`);
+    } catch (err) {
+      setChatError(
+        err instanceof ApiError ? err.message : 'Unable to start conversation.',
+      );
+    } finally {
+      setStartingChat(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -187,12 +217,15 @@ export function ProductDetailPage({
         <div className="flex flex-col space-y-5">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--text-secondary)]">
+              <Link
+                to={`/stores/${encodeURIComponent(product.seller.slug)}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--brand-magenta)] hover:text-[var(--brand-magenta)]"
+              >
                 <Store className="h-3.5 w-3.5 text-[var(--brand-magenta)]" />
                 {product.seller.type === 'PLATFORM'
                   ? 'TRENDY Official'
                   : product.seller.storeName}
-              </span>
+              </Link>
               {product.brand && (
                 <span className="text-xs font-medium text-[var(--text-muted)]">
                   Brand: {product.brand}
@@ -271,29 +304,49 @@ export function ProductDetailPage({
           )}
 
           {/* Actions */}
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="button"
-              disabled={!activeAvailable}
-              onClick={() => onAddToCart(product)}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--brand-magenta)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-magenta-hover)] disabled:opacity-50"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              {activeAvailable ? 'Add to Cart' : 'Currently Unavailable'}
-            </button>
+          <div className="space-y-2.5 pt-2">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={!activeAvailable}
+                onClick={() => onAddToCart(product)}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--brand-magenta)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-magenta-hover)] disabled:opacity-50"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                {activeAvailable ? 'Add to Cart' : 'Currently Unavailable'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onToggleWishlist(product.id, product)}
+                aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--brand-magenta)] hover:text-[var(--brand-magenta)]"
+              >
+                <Heart
+                  className="h-5 w-5"
+                  fill={isWishlisted ? '#B52E65' : 'none'}
+                  stroke={isWishlisted ? '#B52E65' : 'currentColor'}
+                />
+              </button>
+            </div>
 
             <button
               type="button"
-              onClick={() => onToggleWishlist(product.id, product)}
-              aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--brand-magenta)] hover:text-[var(--brand-magenta)]"
+              disabled={startingChat}
+              onClick={() => void handleChatWithSeller()}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--brand-magenta)] hover:text-[var(--brand-magenta)] disabled:opacity-50"
             >
-              <Heart
-                className="h-5 w-5"
-                fill={isWishlisted ? '#B52E65' : 'none'}
-                stroke={isWishlisted ? '#B52E65' : 'currentColor'}
-              />
+              <MessageSquare className="h-4 w-4" />
+              {startingChat
+                ? 'Opening Conversation...'
+                : product.seller.type === 'PLATFORM'
+                  ? 'Chat with TRENDY'
+                  : 'Chat with Seller'}
             </button>
+
+            {chatError && (
+              <p className="text-xs text-rose-600">{chatError}</p>
+            )}
           </div>
 
           {/* Discreet Packaging Assurance */}
@@ -320,6 +373,19 @@ export function ProductDetailPage({
           </div>
         </div>
       </div>
+
+      <GuestInquiryModal
+        open={guestModalOpen}
+        onClose={() => setGuestModalOpen(false)}
+        sellerId={product.seller.id}
+        sellerName={
+          product.seller.type === 'PLATFORM'
+            ? 'TRENDY Official'
+            : product.seller.storeName
+        }
+        productId={product.id}
+        productName={product.name}
+      />
     </div>
   );
 }

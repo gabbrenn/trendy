@@ -211,4 +211,19 @@ export const catalogueApi = {
     apiClient.delete<{ message: string }>(`/admin/catalogue/categories/${categoryId}`, {
       accessToken,
     }),
+
+  uploadCategoryImage: (accessToken: string, categoryId: string, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiClient.post<AdminCategory>(
+      `/admin/catalogue/categories/${categoryId}/image`,
+      formData,
+      { accessToken },
+    );
+  },
+
+  deleteCategoryImage: (accessToken: string, categoryId: string) =>
+    apiClient.delete<AdminCategory>(`/admin/catalogue/categories/${categoryId}/image`, {
+      accessToken,
+    }),
 };

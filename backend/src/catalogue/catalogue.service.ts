@@ -146,6 +146,7 @@ export class CatalogueService {
         name: true,
         slug: true,
         description: true,
+        imageMedia: { select: { url: true } },
         children: {
           where: { isActive: true },
           orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
@@ -154,12 +155,20 @@ export class CatalogueService {
             name: true,
             slug: true,
             description: true,
+            imageMedia: { select: { url: true } },
           },
         },
       },
     });
 
-    return categories;
+    return categories.map(({ imageMedia, children, ...cat }) => ({
+      ...cat,
+      imageUrl: imageMedia?.url ?? null,
+      children: children.map(({ imageMedia: childMedia, ...child }) => ({
+        ...child,
+        imageUrl: childMedia?.url ?? null,
+      })),
+    }));
   }
 
   async listPublicProducts(query: PublicProductsQueryDto) {
@@ -667,13 +676,18 @@ export class CatalogueService {
 
   // Categories (Admin)
   async listAdminCategories() {
-    return this.prisma.category.findMany({
+    const categories = await this.prisma.category.findMany({
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       include: {
         parent: { select: { id: true, name: true, slug: true } },
+        imageMedia: { select: { url: true } },
         _count: { select: { products: true, children: true } },
       },
     });
+    return categories.map(({ imageMedia, ...cat }) => ({
+      ...cat,
+      imageUrl: imageMedia?.url ?? null,
+    }));
   }
 
   async createCategory(dto: CreateCategoryDto) {
@@ -686,7 +700,7 @@ export class CatalogueService {
       if (!parent) throw new BadRequestException('Parent category not found.');
     }
 
-    return this.prisma.category.create({
+    const created = await this.prisma.category.create({
       data: {
         name: dto.name.trim(),
         slug,
@@ -697,9 +711,12 @@ export class CatalogueService {
       },
       include: {
         parent: { select: { id: true, name: true, slug: true } },
+        imageMedia: { select: { url: true } },
         _count: { select: { products: true, children: true } },
       },
     });
+    const { imageMedia, ...rest } = created;
+    return { ...rest, imageUrl: imageMedia?.url ?? null };
   }
 
   async updateCategory(categoryId: string, dto: UpdateCategoryDto) {
@@ -712,7 +729,7 @@ export class CatalogueService {
       throw new BadRequestException('A category cannot be its own parent.');
     }
 
-    return this.prisma.category.update({
+    const updated = await this.prisma.category.update({
       where: { id: categoryId },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
@@ -725,9 +742,77 @@ export class CatalogueService {
       },
       include: {
         parent: { select: { id: true, name: true, slug: true } },
+        imageMedia: { select: { url: true } },
         _count: { select: { products: true, children: true } },
       },
     });
+    const { imageMedia, ...rest } = updated;
+    return { ...rest, imageUrl: imageMedia?.url ?? null };
+  }
+
+  async uploadCategoryImage(
+    uploaderUserId: string,
+    categoryId: string,
+    file: UploadedImageFile | undefined,
+  ) {
+    const existing = await this.prisma.category.findUnique({
+      where: { id: categoryId },
+      select: { id: true, imageMediaId: true },
+    });
+    if (!existing) throw new NotFoundException('Category not found.');
+
+    const media = await this.mediaService.uploadImage(
+      uploaderUserId,
+      file,
+      'categories',
+      MediaVisibility.PUBLIC,
+    );
+
+    const updated = await this.prisma.category.update({
+      where: { id: categoryId },
+      data: { imageMediaId: media.id },
+      include: {
+        parent: { select: { id: true, name: true, slug: true } },
+        imageMedia: { select: { url: true } },
+        _count: { select: { products: true, children: true } },
+      },
+    });
+
+    if (existing.imageMediaId) {
+      await this.mediaService
+        .deleteMedia(existing.imageMediaId, uploaderUserId)
+        .catch(() => undefined);
+    }
+
+    const { imageMedia, ...rest } = updated;
+    return { ...rest, imageUrl: imageMedia?.url ?? null };
+  }
+
+  async removeCategoryImage(userId: string, categoryId: string) {
+    const existing = await this.prisma.category.findUnique({
+      where: { id: categoryId },
+      select: { id: true, imageMediaId: true },
+    });
+    if (!existing) throw new NotFoundException('Category not found.');
+
+    const updated = await this.prisma.category.update({
+      where: { id: categoryId },
+      data: { imageMediaId: null },
+      include: {
+        parent: { select: { id: true, name: true, slug: true } },
+        imageMedia: { select: { url: true } },
+        _count: { select: { products: true, children: true } },
+      },
+    });
+
+    if (existing.imageMediaId) {
+      await this.mediaService
+        .deleteMedia(existing.imageMediaId, userId)
+        .catch(() => undefined);
+    }
+
+    const { imageMedia, ...rest } = updated;
+    return { ...rest, imageUrl: imageMedia?.url ?? null };
   }
 
   async deleteCategory(categoryId: string) {

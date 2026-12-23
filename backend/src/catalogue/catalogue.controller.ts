@@ -318,4 +318,31 @@ export class AdminCatalogueController {
   deleteCategory(@Param('categoryId', new ParseUUIDPipe()) categoryId: string) {
     return this.catalogueService.deleteCategory(categoryId);
   }
+
+  @Post('categories/:categoryId/image')
+  @HttpCode(HttpStatus.OK)
+  @ResponseMessage('Category image uploaded')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }),
+  )
+  uploadCategoryImage(
+    @CurrentUser() user: JwtPayload,
+    @Param('categoryId', new ParseUUIDPipe()) categoryId: string,
+    @UploadedFile() file: UploadedImageFile | undefined,
+  ) {
+    return this.catalogueService.uploadCategoryImage(
+      user.sub,
+      categoryId,
+      file,
+    );
+  }
+
+  @Delete('categories/:categoryId/image')
+  @ResponseMessage('Category image removed')
+  removeCategoryImage(
+    @CurrentUser() user: JwtPayload,
+    @Param('categoryId', new ParseUUIDPipe()) categoryId: string,
+  ) {
+    return this.catalogueService.removeCategoryImage(user.sub, categoryId);
+  }
 }

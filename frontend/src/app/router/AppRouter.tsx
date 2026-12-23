@@ -4,6 +4,7 @@ import { StorefrontLayout } from '../layouts/StorefrontLayout';
 import { AccountLayout } from '../../features/account/components/AccountLayout';
 import { AccountAddressesPage } from '../../features/account/pages/AccountAddressesPage';
 import { AccountDashboardPage } from '../../features/account/pages/AccountDashboardPage';
+import { AccountMessagesPage } from '../../features/account/pages/AccountMessagesPage';
 import { AccountProfilePage } from '../../features/account/pages/AccountProfilePage';
 import { AccountSecurityPage } from '../../features/account/pages/AccountSecurityPage';
 import { AccountWishlistPage } from '../../features/account/pages/AccountWishlistPage';
@@ -11,6 +12,7 @@ import { AdminLayout } from '../../features/admin/components/AdminLayout';
 import { AdminCategoriesPage } from '../../features/admin/pages/AdminCategoriesPage';
 import { AdminCustomersPage } from '../../features/admin/pages/AdminCustomersPage';
 import { AdminDashboardPage } from '../../features/admin/pages/AdminDashboardPage';
+import { AdminMessagesPage } from '../../features/admin/pages/AdminMessagesPage';
 import { AdminProductsPage } from '../../features/admin/pages/AdminProductsPage';
 import { AdminSellerApplicationsPage } from '../../features/admin/pages/AdminSellerApplicationsPage';
 import { AdminSellersPage } from '../../features/admin/pages/AdminSellersPage';
@@ -23,18 +25,19 @@ import { VerifyPhonePage } from '../../features/auth/pages/VerifyPhonePage';
 import { ConnectDashboardPage } from '../../features/connect/pages/ConnectDashboardPage';
 import { SellerLayout } from '../../features/seller/components/SellerLayout';
 import { SellerDashboardPage } from '../../features/seller/pages/SellerDashboardPage';
+import { SellerMessagesPage } from '../../features/seller/pages/SellerMessagesPage';
 import { SellerOnboardingPage } from '../../features/seller/pages/SellerOnboardingPage';
 import { SellerProductsPage } from '../../features/seller/pages/SellerProductsPage';
 import { SellerProfilePage } from '../../features/seller/pages/SellerProfilePage';
-import { STORE_PRODUCTS } from '../../features/storefront/data/mockStorefront';
+import { GuestMessagesPage } from '../../features/storefront/pages/GuestMessagesPage';
 import { HomePage } from '../../features/storefront/pages/HomePage';
 import { ProductDetailPage } from '../../features/storefront/pages/ProductDetailPage';
 import { ShopPage } from '../../features/storefront/pages/ShopPage';
 import { StorefrontNoticePage } from '../../features/storefront/pages/StorefrontNoticePage';
+import { StoreProfilePage } from '../../features/storefront/pages/StoreProfilePage';
 import { useAuth } from '../../hooks/useAuth';
 import { accountApi } from '../../services/accountApi';
 import type { PublicProduct } from '../../types/catalogue';
-import type { StoreProduct } from '../../types/storefront';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRouter() {
@@ -78,14 +81,13 @@ export function AppRouter() {
         if (exists) {
           await accountApi.removeFromWishlist(accessToken, productId);
         } else {
-          const mockProduct = STORE_PRODUCTS.find((p) => p.id === productId);
           await accountApi.addToWishlist(accessToken, {
             productId,
-            productSlug: liveProduct?.slug ?? mockProduct?.slug,
-            productName: liveProduct?.name ?? mockProduct?.name ?? 'Saved Product',
-            productImageUrl: liveProduct?.primaryImageUrl ?? mockProduct?.imageUrl,
-            categoryName: liveProduct?.category.name ?? mockProduct?.categoryName,
-            priceRwf: liveProduct?.basePriceRwf ?? mockProduct?.priceRwf,
+            productSlug: liveProduct?.slug,
+            productName: liveProduct?.name ?? 'Saved Product',
+            productImageUrl: liveProduct?.primaryImageUrl ?? undefined,
+            categoryName: liveProduct?.category.name,
+            priceRwf: liveProduct?.basePriceRwf,
           });
         }
       } catch {
@@ -97,7 +99,7 @@ export function AppRouter() {
     [wishlistIds, isAuthenticated, accessToken],
   );
 
-  const handleAddToCart = (_product: StoreProduct | PublicProduct) => {
+  const handleAddToCart = (_product: PublicProduct) => {
     setCartCount((prev) => prev + 1);
   };
 
@@ -117,6 +119,7 @@ export function AppRouter() {
           <Route path="products" element={<AdminProductsPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="customers" element={<AdminCustomersPage />} />
+          <Route path="messages" element={<AdminMessagesPage />} />
           <Route path="sellers" element={<AdminSellersPage />} />
           <Route path="seller-applications" element={<AdminSellerApplicationsPage />} />
         </Route>
@@ -132,6 +135,7 @@ export function AppRouter() {
         >
           <Route index element={<SellerDashboardPage />} />
           <Route path="products" element={<SellerProductsPage />} />
+          <Route path="messages" element={<SellerMessagesPage />} />
           <Route path="profile" element={<SellerProfilePage />} />
         </Route>
 
@@ -148,6 +152,7 @@ export function AppRouter() {
           <Route path="profile" element={<AccountProfilePage />} />
           <Route path="addresses" element={<AccountAddressesPage />} />
           <Route path="wishlist" element={<AccountWishlistPage />} />
+          <Route path="messages" element={<AccountMessagesPage />} />
           <Route path="security" element={<AccountSecurityPage />} />
         </Route>
 
@@ -211,6 +216,8 @@ export function AppRouter() {
               />
             }
           />
+          <Route path="/stores/:slug" element={<StoreProfilePage />} />
+          <Route path="/messages/guest" element={<GuestMessagesPage />} />
           <Route
             path="/cart"
             element={

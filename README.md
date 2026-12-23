@@ -1,31 +1,33 @@
 # TRENDY
 
-TRENDY is a multi-application development workspace. This repository provides
-the initial frontend, REST API, and local PostgreSQL environment; it intentionally
-does not include storefront features, business entities, or database migrations.
+TRENDY is a full-stack e-commerce and marketplace platform built with a React + Vite frontend, a NestJS REST API, and PostgreSQL with Prisma ORM.
 
-## Technology stack
+## Technology Stack
 
-- Frontend: React, Vite, TypeScript, Tailwind CSS
-- Backend: NestJS, TypeScript, REST
-- Database: PostgreSQL, Prisma ORM
-- Local infrastructure: Docker Compose; an Nginx configuration placeholder
+- **Frontend**: React 19, Vite, TypeScript, Tailwind CSS, React Router
+- **Backend**: NestJS 11, TypeScript, REST, Passport/JWT, class-validator, Throttler
+- **Database**: PostgreSQL, Prisma ORM
+- **Local Infrastructure**: Docker Compose (PostgreSQL); Nginx configuration placeholder
 
-## Repository structure
+## Implemented Modules
+
+- **Authentication & Authorization** (`/api/auth`): Registration, login, `httpOnly` cookie refresh-token rotation, logout, email/phone verification, password reset, and role-based access control (`CUSTOMER`, `INDEPENDENT_SELLER`, `PLATFORM_ADMIN`).
+- **Customer Account Management** (`/api/account`): Profile and avatar uploads, delivery addresses, discreet shopping preferences, persistent wishlist, active session management, and password changes.
+- **Seller Onboarding & Portal** (`/api/seller-onboarding`, `/api/seller`): Seller application submission/resubmission, admin approval/rejection workflow, and independent seller dashboard.
+- **Product Catalogue & Marketplace Management** (`/api/catalogue`, `/api/seller/products`, `/api/admin/catalogue`): Public product and category browsing, platform-owned and independent-seller product CRUD with variants/SKUs and images, category hierarchy management, and product moderation (`DRAFT`, `PENDING_REVIEW`, `PUBLISHED`, `REJECTED`, `SUSPENDED`, `ARCHIVED`).
+- **Platform Admin** (`/api/admin`): Admin dashboard summary, customer/seller directories, user details, seller application review, category management, and product moderation.
+- **Media & Email Infrastructure** (`/api/media`): Local media upload/serving and Brevo transactional email integration (with development log fallback).
+- **Public Storefront**: Homepage (`/`), Shop (`/shop`), Product Detail (`/products/:slug`), and customer/seller/admin portals.
+
+## Repository Structure
 
 ```text
 frontend/                 React + Vite application
-backend/                  NestJS REST API and Prisma schema
-docs/
-  architecture/           Architecture design documents
-  database/               Database design documents
-  frontend/               Frontend structure documents
-  business/               Business documents
-infrastructure/
-  docker/                 Docker-related infrastructure
-  nginx/                  Nginx configuration placeholder
+backend/                  NestJS REST API, Prisma schema, migrations, and seeds
+docs/                     Architecture, database, and frontend design documents
+infrastructure/           Docker and Nginx configuration placeholders
 docker-compose.yml        Local PostgreSQL service
-.env.example              Placeholder environment configuration
+.env.example              Root Docker Compose PostgreSQL environment template
 ```
 
 ## Prerequisites
@@ -36,9 +38,7 @@ docker-compose.yml        Local PostgreSQL service
 
 ## Install
 
-From the repository root, copy the example environment file only if you do not
-already have a local `.env` file. Do not overwrite an existing local environment
-file.
+From the repository root, copy `.env.example` to `.env` if you do not already have one, and ensure `backend/.env` and `frontend/.env` are configured for your local environment:
 
 ```powershell
 Copy-Item .env.example .env
@@ -46,8 +46,7 @@ npm --prefix frontend install
 npm --prefix backend install
 ```
 
-Update `.env` if your local PostgreSQL credentials or ports differ. Keep `.env`
-local; it is ignored by Git.
+Keep `.env` files local; they are ignored by Git.
 
 ## Run PostgreSQL
 
@@ -58,85 +57,57 @@ docker compose up -d postgres
 docker compose ps
 ```
 
-The database is published on `127.0.0.1` using `POSTGRES_PORT` (55432 by default)
-and persists data in the `postgres_data` Docker volume. Stop it with
-`docker compose down`; use `docker compose down -v` only when you intentionally
-want to delete the local database volume.
+PostgreSQL is published on `127.0.0.1` using `POSTGRES_PORT` (`55432` by default) and persists data in the `postgres_data` Docker volume.
 
-## Run the applications
+## Database Migrations & Seeding
 
-Start the backend from a terminal:
+From `backend/`:
 
 ```powershell
-Set-Location backend
-npm run start:dev
-```
-
-The API listens on `http://localhost:3000` by default. Its health endpoint is
-`GET http://localhost:3000/api/health`.
-
-Start the frontend from another terminal:
-
-```powershell
-Set-Location frontend
-npm run dev
-```
-
-Vite prints the local URL (normally `http://localhost:5173`). The frontend and
-backend are run locally; only PostgreSQL runs in Docker at this stage.
-
-## Environment variables
-
-The root `.env.example` lists the local development settings:
-
-- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`
-- `DATABASE_URL` for Prisma
-- `PORT`, `API_PREFIX`, `CORS_ORIGIN` for the API
-- `VITE_API_URL` for frontend API configuration
-
-NestJS and Vite are configured to read the root `.env`. Prisma commands also
-load it from the backend directory.
-
-## Database preparation
-
-The Prisma schema contains only the PostgreSQL datasource and Prisma Client
-generator. No business models or migrations have been created.
-
-From `backend/`, validate the schema and generate the client:
-
-```powershell
-npm run db:validate
 npm run db:generate
+npm run db:migrate:deploy
+npm run db:seed
+npm run db:seed:categories
 ```
 
-To confirm Prisma can connect to PostgreSQL without changing data, run:
+To verify Prisma connectivity without modifying data:
 
 ```powershell
 'SELECT 1;' | npm run db:check
 ```
 
-## Tests and checks
+## Run the Applications
 
-Backend, from `backend/`:
-
-```powershell
-npm test
-npm run test:e2e
-npm run lint
-npm run build
-```
-
-Frontend, from `frontend/`:
+Start the backend API (listens on `http://localhost:3000`, health check at `GET /api/health`):
 
 ```powershell
-npm run lint
-npm run build
+npm --prefix backend run start:dev
 ```
 
-The frontend does not yet include a separate unit-test framework.
+Start the frontend dev server (normally `http://localhost:5173`):
+
+```powershell
+npm --prefix frontend run dev
+```
+
+## Tests and Checks
+
+Backend (`backend/`):
+
+```powershell
+npm --prefix backend test
+npm --prefix backend run test:e2e
+npm --prefix backend run lint
+npm --prefix backend run build
+```
+
+Frontend (`frontend/`):
+
+```powershell
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
 
 ## Nginx
 
-`infrastructure/nginx/nginx.conf` is a placeholder for future local or
-deployment configuration. No production proxy or deployment configuration is
-included.
+`infrastructure/nginx/nginx.conf` is a placeholder for future deployment configuration.

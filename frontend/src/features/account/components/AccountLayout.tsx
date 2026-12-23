@@ -7,6 +7,7 @@ import {
   LogOut,
   MapPin,
   Menu,
+  MessageSquare,
   Search,
   ShieldCheck,
   ShoppingBag,
@@ -14,19 +15,40 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { TrendyLogo } from '../../../components/common/TrendyLogo';
 import { useAuth } from '../../../hooks/useAuth';
+import { useMessagingSocket } from '../../../hooks/useMessagingSocket';
 import { resolveApiAssetUrl } from '../../../services/api';
+import { messagingApi } from '../../../services/messagingApi';
 
 export function AccountLayout() {
-  const { user, logout } = useAuth();
+  const { user, accessToken, logout } = useAuth();
   const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  const refreshUnread = useCallback(() => {
+    if (!accessToken) return;
+    messagingApi
+      .getCustomerUnreadCount(accessToken)
+      .then((res) => setUnreadMessages(res.unreadCount))
+      .catch(() => undefined);
+  }, [accessToken]);
+
+  useEffect(() => {
+    refreshUnread();
+  }, [refreshUnread]);
+
+  useMessagingSocket({
+    accessToken,
+    onInboxUpdate: () => refreshUnread(),
+    onConversationRead: () => refreshUnread(),
+  });
 
   if (!user) {
     return null;
@@ -61,6 +83,13 @@ export function AccountLayout() {
     { label: 'Profile', to: '/account/profile', icon: UserIcon, end: false },
     { label: 'Delivery Addresses', to: '/account/addresses', icon: MapPin, end: false },
     { label: 'Wishlist', to: '/account/wishlist', icon: Heart, end: false },
+    {
+      label: 'Messages',
+      to: '/account/messages',
+      icon: MessageSquare,
+      end: false,
+      badge: unreadMessages > 0 ? String(unreadMessages) : undefined,
+    },
     { label: 'My Orders', icon: ShoppingBag, disabled: true, badge: 'Soon' },
     { label: 'Security & Settings', to: '/account/security', icon: ShieldCheck, end: false },
   ];

@@ -1,7 +1,7 @@
-import { Edit3, FolderTree, Plus, Trash2, X } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Edit3, FolderTree, ImagePlus, Plus, Trash2, X } from 'lucide-react';
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useAuth } from '../../../hooks/useAuth';
-import { ApiError } from '../../../services/api';
+import { ApiError, resolveApiAssetUrl } from '../../../services/api';
 import { catalogueApi } from '../../../services/catalogueApi';
 import type { AdminCategory } from '../../../types/catalogue';
 
@@ -20,6 +20,9 @@ export function AdminCategoriesPage() {
   const [parentId, setParentId] = useState('');
   const [sortOrder, setSortOrder] = useState('0');
   const [isActive, setIsActive] = useState(true);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [removeExistingImage, setRemoveExistingImage] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const fetchCategories = useCallback(async () => {
@@ -40,6 +43,12 @@ export function AdminCategoriesPage() {
     void fetchCategories();
   }, [fetchCategories]);
 
+  const resetImageState = (existingUrl: string | null) => {
+    setImageFile(null);
+    setImagePreviewUrl(existingUrl);
+    setRemoveExistingImage(false);
+  };
+
   const openCreate = () => {
     setEditing(null);
     setName('');
@@ -48,6 +57,7 @@ export function AdminCategoriesPage() {
     setParentId('');
     setSortOrder('0');
     setIsActive(true);
+    resetImageState(null);
     setModalOpen(true);
   };
 
@@ -59,7 +69,24 @@ export function AdminCategoriesPage() {
     setParentId(cat.parentId ?? '');
     setSortOrder(String(cat.sortOrder));
     setIsActive(cat.isActive);
+    resetImageState(resolveApiAssetUrl(cat.imageUrl) ?? null);
     setModalOpen(true);
+  };
+
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    if (!file) return;
+    setImageFile(file);
+    setRemoveExistingImage(false);
+    setImagePreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleClearImage = () => {
+    setImageFile(null);
+    setImagePreviewUrl(null);
+    if (editing?.imageUrl) {
+      setRemoveExistingImage(true);
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -70,17 +97,17 @@ export function AdminCategoriesPage() {
     setNotice(null);
 
     try {
+      let savedCategory: AdminCategory;
       if (editing) {
-        await catalogueApi.updateCategory(accessToken, editing.id, {
+        savedCategory = await catalogueApi.updateCategory(accessToken, editing.id, {
           name: name.trim(),
           description: description.trim() || null,
           parentId: parentId || null,
           sortOrder: Number(sortOrder) || 0,
           isActive,
         });
-        setNotice(`Category "${name.trim()}" updated.`);
       } else {
-        await catalogueApi.createCategory(accessToken, {
+        savedCategory = await catalogueApi.createCategory(accessToken, {
           name: name.trim(),
           ...(slug.trim() ? { slug: slug.trim() } : {}),
           ...(description.trim() ? { description: description.trim() } : {}),
@@ -88,8 +115,19 @@ export function AdminCategoriesPage() {
           sortOrder: Number(sortOrder) || 0,
           isActive,
         });
-        setNotice(`Category "${name.trim()}" created.`);
       }
+
+      if (imageFile) {
+        await catalogueApi.uploadCategoryImage(accessToken, savedCategory.id, imageFile);
+      } else if (editing && removeExistingImage) {
+        await catalogueApi.deleteCategoryImage(accessToken, savedCategory.id);
+      }
+
+      setNotice(
+        editing
+          ? `Category "${name.trim()}" updated.`
+          : `Category "${name.trim()}" created.`,
+      );
       setModalOpen(false);
       await fetchCategories();
     } catch (err) {
@@ -171,7 +209,20 @@ export function AdminCategoriesPage() {
                 {categories.map((cat) => (
                   <tr key={cat.id} className="hover:bg-[#fcf9fa]">
                     <td className="px-4 py-3 font-semibold text-[#1f1218]">
-                      {cat.parentId ? `↳ ${cat.name}` : cat.name}
+                      <div className="flex items-center gap-2.5">
+                        {resolveApiAssetUrl(cat.imageUrl) ? (
+                          <img
+                            src={resolveApiAssetUrl(cat.imageUrl) ?? undefined}
+                            alt={cat.name}
+                            className="h-8 w-10 shrink-0 rounded object-cover border border-[#ebdfe5]"
+                          />
+                        ) : (
+                          <span className="inline-flex h-8 w-10 shrink-0 items-center justify-center rounded border border-[#ebdfe5] bg-[#faf5f7] text-[#a08491]">
+                            <FolderTree className="h-3.5 w-3.5" />
+                          </span>
+                        )}
+                        <span>{cat.parentId ? `↳ ${cat.name}` : cat.name}</span>
+                      </div>
                     </td>
                     <td className="px-4 py-3 font-mono text-[11px] text-[#705561]">
                       {cat.slug}
@@ -299,6 +350,46 @@ export function AdminCategoriesPage() {
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full rounded border border-[#e0cfd7] px-3 py-2 text-[#1f1218] focus:border-[#b52e65] focus:outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="mb-1 block font-semibold text-[#3f2a34]">
+                  Category Image
+                </label>
+                <div className="flex items-center gap-3">
+                  {imagePreviewUrl ? (
+                    <img
+                      src={imagePreviewUrl}
+                      alt="Category preview"
+                      className="h-16 w-24 rounded border border-[#e0cfd7] object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-24 items-center justify-center rounded border border-dashed border-[#d8c4ce] bg-[#faf5f7] text-[#8d727f]">
+                      <ImagePlus className="h-5 w-5" />
+                    </div>
+                  )}
+                  <div className="flex flex-col gap-1.5">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#e0cfd7] bg-white px-3 py-1.5 font-semibold text-[#3f2a34] hover:bg-[#f7f2f4]">
+                      <ImagePlus className="h-3.5 w-3.5" />
+                      {imagePreviewUrl ? 'Change Image' : 'Upload Image'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                    </label>
+                    {imagePreviewUrl && (
+                      <button
+                        type="button"
+                        onClick={handleClearImage}
+                        className="text-left text-[11px] font-medium text-rose-700 hover:underline"
+                      >
+                        Remove image
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <div className="flex items-center justify-between gap-4">

@@ -187,3 +187,61 @@ export function buildSellerApplicationRejectedTemplate(params: {
     textContent: `Hi ${params.applicantName}, your TRENDY seller application for "${params.storeName}" was not approved. Reason: ${params.rejectionReason}. You can update and resubmit at ${params.reapplyUrl}`,
   };
 }
+
+export function buildNewMessageEmailTemplate(params: {
+  recipientName?: string | null;
+  contextLabel: string;
+  actionUrl: string;
+}): EmailTemplate {
+  const greeting = params.recipientName
+    ? `Hi ${escapeHtml(params.recipientName)},`
+    : 'Hello,';
+  const safeContext = escapeHtml(params.contextLabel);
+  const safeUrl = escapeHtml(params.actionUrl);
+
+  return {
+    subject: `New message on TRENDY — ${params.contextLabel}`,
+    htmlContent: wrapBrandedEmail(
+      'You have a new message',
+      `<p style="font-size:14px;line-height:1.6;color:#66344b;">${greeting}</p>
+       <p style="font-size:14px;line-height:1.6;color:#66344b;">
+         You received a new message regarding <strong>${safeContext}</strong>. For your privacy, message content is only visible inside your TRENDY inbox.
+       </p>
+       <p style="margin:24px 0;">
+         <a href="${safeUrl}" style="display:inline-block;background:#b52e65;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:9999px;font-size:14px;font-weight:600;">
+           Open Conversation
+         </a>
+       </p>`,
+    ),
+    textContent: `You have a new message on TRENDY regarding ${params.contextLabel}. View it securely at: ${params.actionUrl}`,
+  };
+}
+
+export function buildGuestRecoveryEmailTemplate(params: {
+  guestName?: string | null;
+  recoveryUrl: string;
+  expiresHours: number;
+}): EmailTemplate {
+  const greeting = params.guestName
+    ? `Hi ${escapeHtml(params.guestName)},`
+    : 'Hello,';
+  const safeUrl = escapeHtml(params.recoveryUrl);
+
+  return {
+    subject: 'Access your TRENDY guest conversations',
+    htmlContent: wrapBrandedEmail(
+      'Recover your guest conversation access',
+      `<p style="font-size:14px;line-height:1.6;color:#66344b;">${greeting}</p>
+       <p style="font-size:14px;line-height:1.6;color:#66344b;">
+         Use the secure link below to continue your TRENDY inquiry. This link expires in ${params.expiresHours} hours.
+       </p>
+       <p style="margin:24px 0;">
+         <a href="${safeUrl}" style="display:inline-block;background:#b52e65;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:9999px;font-size:14px;font-weight:600;">
+           Continue Conversation
+         </a>
+       </p>
+       <p style="font-size:12px;color:#8c6275;word-break:break-all;">Or copy this link: ${safeUrl}</p>`,
+    ),
+    textContent: `Recover access to your TRENDY guest conversation (expires in ${params.expiresHours} hours): ${params.recoveryUrl}`,
+  };
+}

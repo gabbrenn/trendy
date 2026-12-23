@@ -32,12 +32,6 @@ const TRENDY_CATEGORIES: CategorySeedItem[] = [
         description: 'App-controlled and dual-stimulation devices designed for partners.',
         sortOrder: 2,
       },
-      {
-        name: 'Kegel & Pelvic Care',
-        slug: 'kegel-and-pelvic-care',
-        description: 'Weighted pelvic floor trainers and intimate wellness kits.',
-        sortOrder: 3,
-      },
     ],
   },
   {
@@ -53,16 +47,10 @@ const TRENDY_CATEGORIES: CategorySeedItem[] = [
         sortOrder: 1,
       },
       {
-        name: 'Bodysuits & Teddies',
-        slug: 'bodysuits-and-teddies',
-        description: 'Sculpting sheer and satin bodysuits for intimate evenings.',
-        sortOrder: 2,
-      },
-      {
         name: 'Satin Sleepwear',
         slug: 'satin-sleepwear',
         description: 'Silk-touch robes, slips, and camisole sets.',
-        sortOrder: 3,
+        sortOrder: 2,
       },
     ],
   },
@@ -79,16 +67,10 @@ const TRENDY_CATEGORIES: CategorySeedItem[] = [
         sortOrder: 1,
       },
       {
-        name: 'Massage Oils & Candles',
-        slug: 'massage-oils-and-candles',
-        description: 'Warming body oils and skin-safe massage candles.',
-        sortOrder: 2,
-      },
-      {
         name: 'Intimate Hygiene',
         slug: 'intimate-hygiene',
         description: 'pH-balanced washes and gentle toy-cleaning mists.',
-        sortOrder: 3,
+        sortOrder: 2,
       },
     ],
   },
@@ -99,22 +81,16 @@ const TRENDY_CATEGORIES: CategorySeedItem[] = [
     sortOrder: 4,
     children: [
       {
-        name: 'Bondage & Restraints',
-        slug: 'bondage-and-restraints',
-        description: 'Beginner-friendly satin cuffs, ties, and soft restraint kits.',
-        sortOrder: 1,
-      },
-      {
         name: 'Blindfolds & Teasers',
         slug: 'blindfolds-and-teasers',
         description: 'Silk eye masks, feather ticklers, and sensory play accessories.',
-        sortOrder: 2,
+        sortOrder: 1,
       },
       {
         name: 'Storage & Toy Care',
         slug: 'storage-and-cleaning',
         description: 'Discreet travel pouches, locks, and antibacterial cleaners.',
-        sortOrder: 3,
+        sortOrder: 2,
       },
     ],
   },
