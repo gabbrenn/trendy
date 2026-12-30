@@ -76,6 +76,21 @@ enum MessageReportStatus {
   DISMISSED
 }
 
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
 model User {
   id                    String                @id @default(uuid()) @db.Uuid
   email                 String?               @unique @db.VarChar(255)
@@ -112,6 +127,8 @@ model User {
   blocksReceived   ConversationBlock[] @relation("ConversationBlockedUser")
   messageReports   MessageReport[]    @relation("MessageReporter")
   reviewedReports  MessageReport[]    @relation("MessageReportReviewer")
+  cart             Cart?
+  orders           Order[]
 
   @@map("users")
 }
@@ -268,6 +285,8 @@ model Seller {
   products     Product[]
   variants     ProductVariant[]
   marketplaceConversations MarketplaceConversationContext[]
+  sellerOrders SellerOrder[]
+  orderItems   OrderItem[]
 
   @@map("sellers")
 }
@@ -356,6 +375,8 @@ model Product {
   variants   ProductVariant[]
   images     ProductImage[]
   marketplaceConversations MarketplaceConversationContext[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
 
   @@unique([sellerId, slug])
   @@index([slug])
@@ -385,6 +406,8 @@ model ProductVariant {
   product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   seller     Seller  @relation(fields: [sellerId], references: [id], onDelete: Restrict)
   imageMedia Media?  @relation("VariantImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
 
   @@unique([sellerId, sku])
   @@index([productId])
@@ -562,4 +585,120 @@ model MessageReport {
   @@index([status, createdAt])
   @@index([conversationId])
   @@map("message_reports")
+}
+
+model Cart {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @unique @map("user_id") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  cartId    String   @map("cart_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  variantId String?  @map("variant_id") @db.Uuid
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  cart    Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([cartId, productId, variantId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                     String        @id @default(uuid()) @db.Uuid
+  orderNumber            String        @unique @map("order_number") @db.VarChar(32)
+  idempotencyKey         String        @unique @map("idempotency_key") @db.VarChar(128)
+  userId                 String?       @map("user_id") @db.Uuid
+  guestName              String?       @map("guest_name") @db.VarChar(120)
+  guestEmail             String?       @map("guest_email") @db.VarChar(255)
+  guestPhone             String?       @map("guest_phone") @db.VarChar(32)
+  status                 OrderStatus   @default(PENDING_PAYMENT)
+  paymentStatus          PaymentStatus @default(UNPAID) @map("payment_status")
+  currency               String        @default("RWF") @db.VarChar(8)
+  subtotalRwf            Int           @map("subtotal_rwf")
+  deliveryFeeRwf         Int           @default(0) @map("delivery_fee_rwf")
+  deliveryFeeConfigured  Boolean       @default(false) @map("delivery_fee_configured")
+  discountRwf            Int           @default(0) @map("discount_rwf")
+  totalRwf               Int           @map("total_rwf")
+  deliveryRecipientName  String        @map("delivery_recipient_name") @db.VarChar(120)
+  deliveryPhone          String        @map("delivery_phone") @db.VarChar(32)
+  deliveryCountry        String        @default("Rwanda") @map("delivery_country") @db.VarChar(80)
+  deliveryProvince       String        @map("delivery_province") @db.VarChar(100)
+  deliveryDistrict       String        @map("delivery_district") @db.VarChar(100)
+  deliverySector         String?       @map("delivery_sector") @db.VarChar(100)
+  deliveryStreetAddress  String        @map("delivery_street_address") @db.VarChar(255)
+  deliveryInstructions   String?       @map("delivery_instructions") @db.VarChar(500)
+  discreetPackaging      Boolean       @default(true) @map("discreet_packaging")
+  discreetBilling        Boolean       @default(true) @map("discreet_billing")
+  createdAt              DateTime      @default(now()) @map("created_at")
+  updatedAt              DateTime      @updatedAt @map("updated_at")
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sellerOrders SellerOrder[]
+  items        OrderItem[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+model SellerOrder {
+  id                 String      @id @default(uuid()) @db.Uuid
+  orderId            String      @map("order_id") @db.Uuid
+  sellerId           String      @map("seller_id") @db.Uuid
+  sellerType         SellerType  @map("seller_type")
+  sellerNameSnapshot String      @map("seller_name_snapshot") @db.VarChar(120)
+  subtotalRwf        Int         @map("subtotal_rwf")
+  status             OrderStatus @default(PENDING_PAYMENT)
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+
+  order  Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  seller Seller      @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  items  OrderItem[]
+
+  @@unique([orderId, sellerId])
+  @@index([sellerId, status])
+  @@map("seller_orders")
+}
+
+model OrderItem {
+  id                   String     @id @default(uuid()) @db.Uuid
+  orderId              String     @map("order_id") @db.Uuid
+  sellerOrderId        String     @map("seller_order_id") @db.Uuid
+  sellerId             String     @map("seller_id") @db.Uuid
+  sellerType           SellerType @map("seller_type")
+  productId            String     @map("product_id") @db.Uuid
+  variantId            String?    @map("variant_id") @db.Uuid
+  productNameSnapshot  String     @map("product_name_snapshot") @db.VarChar(200)
+  productSlugSnapshot  String     @map("product_slug_snapshot") @db.VarChar(220)
+  variantTitleSnapshot String?    @map("variant_title_snapshot") @db.VarChar(120)
+  skuSnapshot          String?    @map("sku_snapshot") @db.VarChar(80)
+  imageUrlSnapshot     String?    @map("image_url_snapshot") @db.VarChar(1024)
+  unitPriceRwf         Int        @map("unit_price_rwf")
+  quantity             Int
+  lineTotalRwf         Int        @map("line_total_rwf")
+  createdAt            DateTime   @default(now()) @map("created_at")
+
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sellerOrder SellerOrder     @relation(fields: [sellerOrderId], references: [id], onDelete: Cascade)
+  seller      Seller          @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  product     Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([sellerOrderId])
+  @@map("order_items")
 }

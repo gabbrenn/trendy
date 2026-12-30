@@ -90,7 +90,7 @@ export function AccountLayout() {
       end: false,
       badge: unreadMessages > 0 ? String(unreadMessages) : undefined,
     },
-    { label: 'My Orders', icon: ShoppingBag, disabled: true, badge: 'Soon' },
+    { label: 'My Orders', to: '/account/orders', icon: ShoppingBag, end: false },
     { label: 'Security & Settings', to: '/account/security', icon: ShieldCheck, end: false },
   ];
 
@@ -138,26 +138,6 @@ export function AccountLayout() {
         <div className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
-            if (item.disabled || !item.to) {
-              return (
-                <div
-                  key={item.label}
-                  aria-disabled="true"
-                  className="flex items-center justify-between rounded-md px-3 py-2.5 text-xs font-medium text-white/45"
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {item.label}
-                  </span>
-                  {item.badge && (
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/60">
-                      {item.badge}
-                    </span>
-                  )}
-                </div>
-              );
-            }
-
             return (
               <NavLink
                 key={item.to}
@@ -165,15 +145,22 @@ export function AccountLayout() {
                 end={item.end}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-md px-3 py-2.5 text-xs font-medium transition-colors ${
+                  `flex items-center justify-between gap-3 rounded-md px-3 py-2.5 text-xs font-medium transition-colors ${
                     isActive
                       ? 'bg-[#b52e65] text-white'
                       : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`
                 }
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                {item.label}
+                <span className="flex items-center gap-3">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                </span>
+                {item.badge && (
+                  <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#b52e65] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {item.badge}
+                  </span>
+                )}
               </NavLink>
             );
           })}

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { StorefrontLayout } from '../layouts/StorefrontLayout';
+import { useCart } from '../providers/CartProvider';
 import { AccountLayout } from '../../features/account/components/AccountLayout';
 import { AccountAddressesPage } from '../../features/account/pages/AccountAddressesPage';
 import { AccountDashboardPage } from '../../features/account/pages/AccountDashboardPage';
 import { AccountMessagesPage } from '../../features/account/pages/AccountMessagesPage';
+import { AccountOrdersPage } from '../../features/account/pages/AccountOrdersPage';
 import { AccountProfilePage } from '../../features/account/pages/AccountProfilePage';
 import { AccountSecurityPage } from '../../features/account/pages/AccountSecurityPage';
 import { AccountWishlistPage } from '../../features/account/pages/AccountWishlistPage';
@@ -29,8 +31,11 @@ import { SellerMessagesPage } from '../../features/seller/pages/SellerMessagesPa
 import { SellerOnboardingPage } from '../../features/seller/pages/SellerOnboardingPage';
 import { SellerProductsPage } from '../../features/seller/pages/SellerProductsPage';
 import { SellerProfilePage } from '../../features/seller/pages/SellerProfilePage';
+import { CartPage } from '../../features/storefront/pages/CartPage';
+import { CheckoutPage } from '../../features/storefront/pages/CheckoutPage';
 import { GuestMessagesPage } from '../../features/storefront/pages/GuestMessagesPage';
 import { HomePage } from '../../features/storefront/pages/HomePage';
+import { OrderConfirmationPage } from '../../features/storefront/pages/OrderConfirmationPage';
 import { ProductDetailPage } from '../../features/storefront/pages/ProductDetailPage';
 import { ShopPage } from '../../features/storefront/pages/ShopPage';
 import { StorefrontNoticePage } from '../../features/storefront/pages/StorefrontNoticePage';
@@ -40,9 +45,10 @@ import { accountApi } from '../../services/accountApi';
 import type { PublicProduct } from '../../types/catalogue';
 import { ProtectedRoute } from './ProtectedRoute';
 
-export function AppRouter() {
+function AppRoutesInner() {
   const { isAuthenticated, accessToken } = useAuth();
-  const [cartCount, setCartCount] = useState(0);
+  const { cartCount, addToCart } = useCart();
+  const navigate = useNavigate();
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -99,13 +105,24 @@ export function AppRouter() {
     [wishlistIds, isAuthenticated, accessToken],
   );
 
-  const handleAddToCart = (_product: PublicProduct) => {
-    setCartCount((prev) => prev + 1);
-  };
+  const handleAddToCart = useCallback(
+    async (product: PublicProduct, variantId?: string | null) => {
+      if (product.hasVariants && !variantId) {
+        const firstAvailable = product.variants.find((v) => v.isAvailable);
+        if (!firstAvailable) {
+          navigate(`/products/${encodeURIComponent(product.slug)}`);
+          return;
+        }
+        await addToCart(product.id, firstAvailable.id, 1);
+        return;
+      }
+      await addToCart(product.id, variantId ?? null, 1);
+    },
+    [addToCart, navigate],
+  );
 
   return (
-    <BrowserRouter>
-      <Routes>
+    <Routes>
         {/* Dedicated Platform Admin Application Shell (no storefront header/footer) */}
         <Route
           path="/admin"
@@ -153,6 +170,8 @@ export function AppRouter() {
           <Route path="addresses" element={<AccountAddressesPage />} />
           <Route path="wishlist" element={<AccountWishlistPage />} />
           <Route path="messages" element={<AccountMessagesPage />} />
+          <Route path="orders" element={<AccountOrdersPage />} />
+          <Route path="orders/:orderId" element={<AccountOrdersPage />} />
           <Route path="security" element={<AccountSecurityPage />} />
         </Route>
 
@@ -218,14 +237,12 @@ export function AppRouter() {
           />
           <Route path="/stores/:slug" element={<StoreProfilePage />} />
           <Route path="/messages/guest" element={<GuestMessagesPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/checkout/confirmation" element={<OrderConfirmationPage />} />
           <Route
-            path="/cart"
-            element={
-              <StorefrontNoticePage
-                title="Shopping Cart"
-                description="Cart management and discreet checkout will be implemented in the Shopping & Checkout phase."
-              />
-            }
+            path="/orders/:orderId/confirmation"
+            element={<OrderConfirmationPage />}
           />
           <Route
             path="/about"
@@ -293,6 +310,13 @@ export function AppRouter() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+  );
+}
+
+export function AppRouter() {
+  return (
+    <BrowserRouter>
+      <AppRoutesInner />
     </BrowserRouter>
   );
 }

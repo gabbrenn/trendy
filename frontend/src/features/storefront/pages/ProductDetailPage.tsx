@@ -21,7 +21,7 @@ import { formatRwf } from '../../../utils/format';
 interface ProductDetailPageProps {
   wishlistIds: string[];
   onToggleWishlist: (productId: string, product?: PublicProduct) => void;
-  onAddToCart: (product: PublicProduct) => void;
+  onAddToCart: (product: PublicProduct, variantId?: string | null) => Promise<void> | void;
 }
 
 export function ProductDetailPage({
@@ -41,6 +41,7 @@ export function ProductDetailPage({
   const [startingChat, setStartingChat] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [guestModalOpen, setGuestModalOpen] = useState(false);
+  const [cartFeedback, setCartFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     if (!slug) return;
@@ -309,7 +310,17 @@ export function ProductDetailPage({
               <button
                 type="button"
                 disabled={!activeAvailable}
-                onClick={() => onAddToCart(product)}
+                onClick={async () => {
+                  setCartFeedback(null);
+                  try {
+                    await onAddToCart(product, selectedVariant?.id ?? null);
+                    setCartFeedback('Added to your shopping cart.');
+                  } catch (err) {
+                    setCartFeedback(
+                      err instanceof Error ? err.message : 'Unable to add item to cart.',
+                    );
+                  }
+                }}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--brand-magenta)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-magenta-hover)] disabled:opacity-50"
               >
                 <ShoppingCart className="h-4 w-4" />
@@ -346,6 +357,14 @@ export function ProductDetailPage({
 
             {chatError && (
               <p className="text-xs text-rose-600">{chatError}</p>
+            )}
+            {cartFeedback && (
+              <p className="text-xs font-medium text-[var(--brand-magenta)]">
+                {cartFeedback}{' '}
+                <Link to="/cart" className="underline">
+                  View Cart
+                </Link>
+              </p>
             )}
           </div>
 

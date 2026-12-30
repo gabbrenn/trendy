@@ -5,7 +5,9 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AccountModule } from './account/account.module';
 import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
+import { CartModule } from './cart/cart.module';
 import { CatalogueModule } from './catalogue/catalogue.module';
+import { CheckoutModule } from './checkout/checkout.module';
 import { AllExceptionsFilter } from './common/http/http-exception.filter';
 import { ResponseInterceptor } from './common/http/response.interceptor';
 import { HealthModule } from './health/health.module';
@@ -39,6 +41,8 @@ import { SellerModule } from './seller/seller.module';
     CatalogueModule,
     MessagingModule,
     MarketplaceMessagingModule,
+    CartModule,
+    CheckoutModule,
   ],
   providers: [
     {
